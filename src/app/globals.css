@@ -1,26 +1,161 @@
 @import "tailwindcss";
 
+/**
+ * NAPPD design tokens.
+ * PROVISIONAL palette pending approved brand assets — see docs/BRAND_GUIDELINES.md.
+ * All colours are exposed as semantic CSS variables; components must use the
+ * semantic utilities (bg-primary, text-foreground, etc.), never raw hex.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Brand */
+  --color-primary: #164e43;
+  --color-primary-foreground: #f7f8f4;
+  --color-secondary: #287d73;
+  --color-secondary-foreground: #ffffff;
+  --color-accent: #d9ad67;
+  --color-accent-foreground: #142824;
+
+  /* Surfaces & text */
+  --color-background: #f7f8f4;
+  --color-foreground: #142824;
+  --color-card: #ffffff;
+  --color-muted: #e5eee7;
+  --color-muted-foreground: #52635c;
+  --color-border: #d4ddd6;
+
+  /* Status */
+  --color-success: #1e7a4f;
+  --color-success-foreground: #ffffff;
+  --color-warning: #b07d2b;
+  --color-warning-foreground: #142824;
+  --color-destructive: #a03d3d;
+  --color-destructive-foreground: #ffffff;
+  --color-info: #2b5f8a;
+  --color-info-foreground: #ffffff;
+
+  /* Focus */
+  --color-focus-ring: #287d73;
+
+  /* Chart palette (accessible, colour-blind considerate) */
+  --color-chart-1: #164e43;
+  --color-chart-2: #287d73;
+  --color-chart-3: #d9ad67;
+  --color-chart-4: #7a9b8e;
+  --color-chart-5: #52635c;
+
+  /* Typography */
+  --font-heading: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
+
+  /* Layout */
+  --container-max: 80rem;
+  --container-wide: 90rem;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: var(--color-primary);
+  --color-primary-foreground: var(--color-primary-foreground);
+  --color-secondary: var(--color-secondary);
+  --color-secondary-foreground: var(--color-secondary-foreground);
+  --color-accent: var(--color-accent);
+  --color-accent-foreground: var(--color-accent-foreground);
+  --color-background: var(--color-background);
+  --color-foreground: var(--color-foreground);
+  --color-card: var(--color-card);
+  --color-muted: var(--color-muted);
+  --color-muted-foreground: var(--color-muted-foreground);
+  --color-border: var(--color-border);
+  --color-success: var(--color-success);
+  --color-success-foreground: var(--color-success-foreground);
+  --color-warning: var(--color-warning);
+  --color-warning-foreground: var(--color-warning-foreground);
+  --color-destructive: var(--color-destructive);
+  --color-destructive-foreground: var(--color-destructive-foreground);
+  --color-info: var(--color-info);
+  --color-info-foreground: var(--color-info-foreground);
+  --color-focus-ring: var(--color-focus-ring);
+  --color-chart-1: var(--color-chart-1);
+  --color-chart-2: var(--color-chart-2);
+  --color-chart-3: var(--color-chart-3);
+  --color-chart-4: var(--color-chart-4);
+  --color-chart-5: var(--color-chart-5);
+  --font-heading: var(--font-heading);
+  --font-body: var(--font-body);
+  --font-serif: var(--font-serif);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.015em;
+}
+
+/* Visible, consistent focus indicators (WCAG 2.2 AA) */
+:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Skip link */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+  font-weight: 600;
+  border-radius: 0 0 0.5rem 0;
+}
+.skip-link:focus {
+  left: 0;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Prose styles for CMS rich text */
+.prose-nappd {
+  max-width: 70ch;
+  line-height: 1.75;
+}
+.prose-nappd h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 0.75rem; font-weight: 700; }
+.prose-nappd h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.5rem; font-weight: 600; }
+.prose-nappd p { margin-bottom: 1rem; }
+.prose-nappd ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
+.prose-nappd ol { list-style: decimal; padding-left: 1.5rem; margin-bottom: 1rem; }
+.prose-nappd a { color: var(--color-secondary); text-decoration: underline; }
+.prose-nappd blockquote {
+  border-left: 4px solid var(--color-accent);
+  padding-left: 1rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--color-muted-foreground);
+  margin: 1.5rem 0;
+}
+.prose-nappd img { border-radius: 0.5rem; margin: 1.5rem 0; }
