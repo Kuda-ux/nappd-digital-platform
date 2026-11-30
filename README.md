@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NAPPD Digital Platform
 
-## Getting Started
+Enterprise full-stack platform for the **National Association of Persons with
+Psychosocial Disabilities (NAPPD), Zimbabwe** — developed by KuWeX Studios.
 
-First, run the development server:
+## Stack
+
+- **Next.js 16** (App Router, Turbopack) · React 19 · TypeScript strict
+- **Tailwind CSS 4** with a semantic design-token system
+- **Neon PostgreSQL** via `@neondatabase/serverless` + **Drizzle ORM**
+- **Better Auth** (email/password, admin plugin, TOTP two-factor)
+- Resend (transactional email), Vercel-ready
+
+## Modules
+
+| Area | Status |
+|---|---|
+| Public website (home, about, mission, programmes, news, events, resources, contact, membership, donate, legal) | Implemented |
+| Member portal (`/member`) | Implemented (dashboard; module pages in progress) |
+| Admin portal (`/admin`) | Implemented (dashboard + module stubs with live data) |
+| Membership CRM + application workflow | API + schema implemented; review UI in progress |
+| Events, resources FTS, donations (provider-abstracted), MEL, CMS | Schema + APIs implemented; UIs in progress |
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+cp .env.example .env.local   # fill in values (see below)
+pnpm db:migrate              # apply Drizzle migrations to Neon
+pnpm db:seed                 # dev-only seed data (DEVELOPMENT ONLY)
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Environment variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+See `.env.example`. Minimum for local dev:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `DATABASE_URL` — Neon pooled connection string
+- `DATABASE_URL_UNPOOLED` — direct connection (used by drizzle-kit)
+- `BETTER_AUTH_SECRET` — `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+- `BETTER_AUTH_URL` / `NEXT_PUBLIC_APP_URL` — `http://localhost:3000`
 
-## Learn More
+Dev admin account after seeding: `admin@nappd.local` / `NappdDev2026!`
+(**development only — never reuse in production**).
 
-To learn more about Next.js, take a look at the following resources:
+## Database
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Migrations live in `src/db/migrations/` (Drizzle Kit, journaled).
+- Schema modules in `src/db/schema/` — 75 tables across auth/RBAC,
+  membership, geography, content/CMS, programmes, MEL, events, resources,
+  donations, communications and governance.
+- `pnpm db:generate` to create a migration, `pnpm db:migrate` to apply.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deployment (Vercel)
 
-## Deploy on Vercel
+The repo is linked to a Vercel project for automatic deployments on push to
+`main`. Required production env vars are listed in `.env.example` — set them in
+Vercel Project → Settings → Environment Variables. The app builds with
+`pnpm build` (Turbopack). No build-time DB access is required; pages are
+dynamic (`force-dynamic`).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Scripts
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Command | Purpose |
+|---|---|
+| `pnpm dev` | Dev server (Turbopack) |
+| `pnpm build` | Production build |
+| `pnpm lint` | ESLint |
+| `pnpm db:generate` / `pnpm db:migrate` / `pnpm db:seed` | Database tooling |
+| `pnpm test` | Vitest unit/component tests |
+
+## Documentation
+
+`docs/` contains organisation knowledge, decisions (`DECISIONS.md`), and
+technical/deployment guides. `AGENTS.md` holds repo-specific agent rules.
