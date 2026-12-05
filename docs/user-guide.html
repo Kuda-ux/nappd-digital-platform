@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NAPPD Digital Platform — User Guide</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #142333;
+    font-size: 10.5pt;
+    line-height: 1.55;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page { width: 210mm; min-height: 297mm; page-break-after: always; position: relative; }
+  .page:last-child { page-break-after: avoid; }
+
+  .cover {
+    background: linear-gradient(160deg, #102b46 0%, #0b1f36 55%, #0057b8 130%);
+    color: #fff;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 30mm 22mm;
+  }
+  .cover .logo-band { background: #fff; border-radius: 14px; padding: 14mm 12mm; display: flex; align-items: center; justify-content: center; }
+  .cover .logo-band img { height: 34mm; }
+  .cover h1 { font-size: 34pt; font-weight: 700; letter-spacing: -0.5px; margin-top: 16mm; }
+  .cover .sub { font-size: 14pt; color: #9fd0f2; margin-top: 6mm; font-weight: 300; }
+  .cover .meta { font-size: 10pt; color: #c8dcee; border-top: 1px solid rgba(255,255,255,.25); padding-top: 8mm; display: flex; justify-content: space-between; }
+  .cover .accent-bar { width: 60mm; height: 2.5mm; background: #00b9e8; border-radius: 2px; margin-top: 10mm; }
+
+  .content { padding: 18mm 20mm 20mm; }
+  .content-header {
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 2px solid #0057b8; padding-bottom: 4mm; margin-bottom: 8mm;
+  }
+  .content-header img { height: 11mm; }
+  .content-header .doc-title { font-size: 8.5pt; color: #526477; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; }
+  h2 {
+    font-size: 19pt; color: #102b46; font-weight: 700; margin: 2mm 0 5mm;
+    padding-left: 4mm; border-left: 4px solid #00b9e8;
+  }
+  h3 { font-size: 12.5pt; color: #0057b8; font-weight: 700; margin: 7mm 0 2.5mm; }
+  p { margin-bottom: 3mm; }
+  ul, ol { margin: 0 0 4mm 6mm; }
+  li { margin-bottom: 1.6mm; }
+  strong { color: #102b46; }
+  .lead { font-size: 11.5pt; color: #526477; margin-bottom: 6mm; }
+
+  .callout {
+    background: #eaf3fc; border-left: 4px solid #0057b8;
+    border-radius: 0 8px 8px 0; padding: 4mm 5mm; margin: 4mm 0;
+  }
+  .callout.tip { background: #e8f8fd; border-left-color: #00b9e8; }
+  .callout.warn { background: #fdf3e3; border-left-color: #b07d2b; }
+  .callout .label { font-weight: 700; font-size: 9pt; text-transform: uppercase; letter-spacing: .5px; color: #0057b8; display: block; margin-bottom: 1mm; }
+  .callout.tip .label { color: #0077a8; }
+  .callout.warn .label { color: #8a5f1c; }
+
+  table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; font-size: 9.5pt; }
+  th { background: #102b46; color: #fff; text-align: left; padding: 2.5mm 3mm; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .4px; }
+  td { border: 1px solid #dce4ec; padding: 2.5mm 3mm; vertical-align: top; }
+  tr:nth-child(even) td { background: #f7fafc; }
+
+  .steps { counter-reset: step; list-style: none; margin-left: 0; }
+  .steps li {
+    counter-increment: step; position: relative;
+    padding-left: 11mm; margin-bottom: 3.5mm;
+  }
+  .steps li::before {
+    content: counter(step); position: absolute; left: 0; top: 0;
+    width: 7mm; height: 7mm; border-radius: 50%;
+    background: #0057b8; color: #fff; font-weight: 700; font-size: 9pt;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .ui-chip {
+    display: inline-block; background: #eaf3fc; color: #0057b8;
+    border: 1px solid #c9dff0; border-radius: 5px; padding: 0.4mm 2mm;
+    font-weight: 600; font-size: 9pt; white-space: nowrap;
+  }
+  .kbd {
+    background: #102b46; color: #fff; border-radius: 4px;
+    padding: 0.3mm 1.8mm; font-size: 8.5pt; font-family: Consolas, monospace;
+  }
+
+  .toc-item { display: flex; justify-content: space-between; padding: 2.2mm 0; border-bottom: 1px dotted #c9d4de; font-size: 11pt; }
+  .toc-item .sec { color: #0057b8; font-weight: 700; margin-right: 4mm; min-width: 12mm; }
+  .toc-item .sub { color: #526477; font-size: 9.5pt; }
+
+  .footer-note { position: absolute; bottom: 12mm; left: 20mm; right: 20mm; font-size: 8.5pt; color: #8a99a8; border-top: 1px solid #e3e9ef; padding-top: 3mm; display: flex; justify-content: space-between; }
+  .badge { display:inline-block; border-radius: 20px; padding: 0.6mm 3mm; font-size: 8.5pt; font-weight: 700; }
+  .badge.blue { background:#eaf3fc; color:#0057b8; }
+  .badge.green { background:#e6f4ec; color:#1e7a4f; }
+  .badge.amber { background:#fdf3e3; color:#8a5f1c; }
+  .badge.red { background:#fbe9ec; color:#c2253f; }
+</style>
+</head>
+<body>
+
+<!-- ==================== COVER ==================== -->
+<div class="page cover">
+  <div class="logo-band"><img src="../public/images/nappd-logo.webp" alt="NAPPD Logo"></div>
+  <div>
+    <div class="accent-bar"></div>
+    <h1>Digital Platform<br>User Guide</h1>
+    <p class="sub">National Association of People with Disabilities — Zimbabwe</p>
+  </div>
+  <div class="meta">
+    <span>For NAPPD Staff &amp; Members</span>
+    <span>Version 1.0 &nbsp;|&nbsp; 2026</span>
+  </div>
+</div>
+
+<!-- ==================== CONTENTS ==================== -->
+<div class="page content">
+  <div class="content-header">
+    <img src="../public/images/nappd-logo.webp" alt="NAPPD">
+    <span class="doc-title">NAPPD Digital Platform — User Guide</span>
+  </div>
+  <h2>Contents</h2>
+  <p class="lead">This guide explains how to use the NAPPD website and staff portal. It is written for everyone — no technical knowledge needed.</p>
+
+  <div class="toc-item"><span><span class="sec">1</span> Welcome to the NAPPD Digital Platform</span><span class="sub">What the platform does</span></div>
+  <div class="toc-item"><span><span class="sec">2</span> Who can use what</span><span class="sub">Visitors, members and staff</span></div>
+  <div class="toc-item"><span><span class="sec">3</span> Getting started — signing in</span><span class="sub">Login and passwords</span></div>
+  <div class="toc-item"><span><span class="sec">4</span> Using the public website</span><span class="sub">Pages everyone can see</span></div>
+  <div class="toc-item"><span><span class="sec">5</span> For members — the member portal</span><span class="sub">Profile, membership, events, resources</span></div>
+  <div class="toc-item"><span><span class="sec">6</span> For staff — the admin dashboard</span><span class="sub">The staff control centre</span></div>
+  <div class="toc-item"><span><span class="sec">7</span> Managing membership applications</span><span class="sub">Review, approve, decline</span></div>
+  <div class="toc-item"><span><span class="sec">8</span> Managing members &amp; organisations</span><span class="sub">Records and status changes</span></div>
+  <div class="toc-item"><span><span class="sec">9</span> Handling enquiries</span><span class="sub">The enquiry inbox</span></div>
+  <div class="toc-item"><span><span class="sec">10</span> Events, programmes, resources &amp; news</span><span class="sub">Publishing and managing content</span></div>
+  <div class="toc-item"><span><span class="sec">11</span> Donations, users, reports, audit &amp; settings</span><span class="sub">Administration tools</span></div>
+  <div class="toc-item"><span><span class="sec">12</span> Staff roles explained</span><span class="sub">Who can do what</span></div>
+  <div class="toc-item"><span><span class="sec">13</span> Frequently asked questions</span><span class="sub">Quick answers</span></div>
+
+  <div class="footer-note"><span>NAPPD Digital Platform — User Guide v1.0</span><span>Confidential — for NAPPD use</span></div>
+</div>
+
+<!-- ==================== 1. WELCOME ==================== -->
+<div class="page content">
+  <div class="content-header">
+    <img src="../public/images/nappd-logo.webp" alt="NAPPD">
+    <span class="doc-title">Section 1 — Welcome</span>
+  </div>
+  <h2>1. Welcome to the NAPPD Digital Platform</h2>
+  <p class="lead">The NAPPD Digital Platform is the organisation's new website and online office. It lets the public learn about NAPPD, lets people apply for membership, lets members manage their details, and gives staff a single place to run day-to-day work.</p>
+
+  <h3>What the platform does</h3>
+  <ul>
+    <li><strong>Presents NAPPD professionally online</strong> — programmes, events, news, resources and donation information in one place.</li>
+    <li><strong>Handles membership applications</strong> — applicants apply online; staff review and approve them; approved members get a member number automatically.</li>
+    <li><strong>Gives members their own portal</strong> — members can see their membership details, register for events, and access member-only resources.</li>
+    <li><strong>Organises staff work</strong> — a dashboard shows what needs attention: pending applications, open enquiries, upcoming events.</li>
+    <li><strong>Keeps a full audit trail</strong> — every important action (approvals, edits, deletions) is recorded so nothing happens silently.</li>
+  </ul>
+
+  <div class="callout tip">
+    <span class="label">Good to know</span>
+    Everything on the platform is saved to a secure central database. If you create or edit something, it appears on the website or in the portal straight away — there is no "publish" step needed unless the item is a draft.
+  </div>
+
+  <h3>The three areas of the platform</h3>
+  <table>
+    <tr><th>Area</th><th>Who uses it</th><th>What it's for</th></tr>
+    <tr><td><strong>Public website</strong></td><td>Anyone on the internet</td><td>Information about NAPPD, programmes, events, news, contact</td></tr>
+    <tr><td><strong>Member portal</strong></td><td>Approved NAPPD members</td><td>Membership details, events, resources, profile</td></tr>
+    <tr><td><strong>Admin portal</strong></td><td>NAPPD staff only</td><td>Managing applications, members, content, enquiries, reports</td></tr>
+  </table>
+
+  <div class="footer-note"><span>NAPPD Digital Platform — User Guide v1.0</span><span>Section 1</span></div>
+</div>
+
+<!-- ==================== 2. WHO CAN USE WHAT ==================== -->
+<div class="page content">
+  <div class="content-header">
+    <img src="../public/images/nappd-logo.webp" alt="NAPPD">
+    <span class="doc-title">Section 2 — Access</span>
+  </div>
+  <h2>2. Who can use what</h2>
+  <p class="lead">The platform has three levels of access. You only ever see what your account allows — this keeps member information private and staff tools secure.</p>
+
+  <table>
+    <tr><th>You are…</th><th>You can…</th><th>You cannot…</th></tr>
+    <tr>
+      <td><strong>A visitor</strong><br>(no account)</td>
+      <td>Browse all public pages, apply for membership, register interest, contact NAPPD, donate</td>
+      <td>See member records, staff tools, member-only resources</td>
+    </tr>
+    <tr>
+      <td><strong>A member</strong><br>(approved membership)</td>
+      <td>Everything a visitor can, plus: member dashboard, membership details &amp; history, event registration, member resources, edit own profile</td>
+      <td>See other members' details, edit website content, approve applications</td>
+    </tr>
+    <tr>
+      <td><strong>NAPPD staff</strong><br>(assigned a role)</td>
+      <td>Everything a member can, plus admin tools matching their role (see Section 12)</td>
+      <td>See things outside their role — permissions are enforced automatically</td>
+    </tr>
+  </table>
+
+  <div class="callout warn">
+    <span class="label">Important</span>
+    Never share your password. Each staff member should have their own account — the audit trail records who did what, so shared accounts make it impossible to trace actions.
+  </div>
+
+  <h3>How access is decided</h3>
+  <ul>
+    <li><strong>Members</strong> get access automatically when their application is approved — no separate signup needed.</li>
+    <li><strong>Staff</strong> accounts are created by an administrator (usually the Executive Director or Super Admin) under <span class="ui-chip">Admin → Users &amp; Roles</span>, and assigned a role that matches their job.</li>
+  </ul>
+
+  <div class="footer-note"><span>NAPPD Digital Platform — User Guide v1.0</span><span>Section 2</span></div>
+</div>
+
+<!-- ==================== 3. SIGNING IN ==================== -->
+<div class="page content">
+  <div class="content-header">
+    <img src="../public/images/nappd-logo.webp" alt="NAPPD">
+    <span class="doc-title">Section 3 — Signing in</span>
+  </div>
+  <h2>3. Getting started — signing in</h2>
+  <p class="lead">One login works for both members and staff. After signing in, the platform takes you to the right area automatically.</p>
+
+  <h3>To sign in</h3>
+  <ol class="steps">
+    <li>Go to the website and click <span class="ui-chip">Sign in</span> in the top-right corner (or visit the <strong>/login</strong> page directly).</li>
+    <li>Enter the <strong>email address</strong> and <strong>password</strong> given to you.</li>
+    <li>Click <span class="ui-chip">Sign in</span>.</li>
+    <li>You will land on your dashboard — members see the member portal, staff see the admin dashboard.</li>
+  </ol>
+
+  <h3>First-time members</h3>
+  <p>If you have just been approved for membership but have never signed in:</p>
+  <ol class="steps">
+    <li>On the sign-in page, look for the <strong>"create an account" / sign-up</strong> option.</li>
+    <li>Register using the <strong>same email address</strong> you applied with — this links your account to your member record automatically.</li>
+    <li>Once signed in, your member portal is ready.</li>
+  </ol>
+
+  <h3>Forgot your password?</h3>
+  <ul>
+    <li>Use the <strong>"Forgot password"</strong> link on the sign-in page to get a reset link by email.</li>
+    <li>If you cannot access your email, ask the NAPPD office to reset it for you.</li>
+  </ul>
+
+  <div class="callout tip">
+    <span class="label">Tip</span>
+    Staff members: bookmark <span class="kbd">/admin/dashboard</span> — it is the fastest way back to your work area. Members: bookmark <span class="kbd">/member/dashboard</span>.
+  </div>
+
+  <div class="footer-note"><span>NAPPD Digital Platform — User Guide v1.0</span><span>Section 3</span></div>
+</div>
+
+<!-- ==================== 4. PUBLIC WEBSITE ==================== -->
+<div class="page content">
+  <div class="content-header">
+    <img src="../public/images/nappd-logo.webp" alt="NAPPD">
+    <span class="doc-title">Section 4 — Public website</span>
+  </div>
+  <h2>4. Using the public website</h2>
+  <p class="lead">These are the pages anyone can visit without signing in. They are managed by staff — visitors only read them.</p>
+
+  <h3>The main pages</h3>
+  <table>
+    <tr><th>Page</th><th>What it shows</th></tr>
+    <tr><td><strong>Home</strong></td><td>Welcome message, featured programmes, upcoming events, latest news, photo gallery</td></tr>
+    <tr><td><strong>About / Mission</strong></td><td>Who NAPPD is, our mission and objectives</td></tr>
+    <tr><td><strong>Programmes</strong></td><td>All NAPPD programmes and projects</td></tr>
+    <tr><td><strong>Events</strong></td><td>Upcoming workshops, conferences and meetings — visitors can register interest</td></tr>
+    <tr><td><strong>News</strong></td><td>Articles, announcements and updates</td></tr>
+    <tr><td><strong>Resources</strong></td><td>Public documents, guides and downloads</td></tr>
+    <tr><td><strong>Membership</strong></td><td>How to join — links to the online application form</td></tr>
+    <tr><td><strong>Donate</strong></td><td>Donation campaigns and how to give</td></tr>
+    <tr><td><strong>Contact</strong></td><td>Enquiry form and NAPPD contact details</td></tr>
+  </table>
+
+  <h3>For visitors: joining NAPPD</h3>
+  <ol class="steps">
+    <li>Open the <strong>Membership</strong> page and click <span class="ui-chip">Apply for membership</span>.</li>
+    <li>Fill in the application form — personal details, province/district, organisation (if applying as an organisation), and membership category.</li>
+    <li>Submit. You will receive a confirmation, and NAPPD staff will review the application.</li>
+    <li>You can check progress on the <strong>membership status</strong> page using your reference number or email.</li>
+  </ol>
+
+  <div class="callout">
+    <span class="label">What happens next</span>
+    Applications go to the membership team queue. Once approved, the applicant automatically becomes a member with a member number, and can sign in to the member portal.
+  </div>
+
+  <div class="footer-note"><span>NAPPD Digital Platform — User Guide v1.0</span><span>Section 4</span></div>
+</div>
+
+<!-- ==================== 5. MEMBER PORTAL ==================== -->
+<div class="page content">
+  <div class="content-header">
+    <img src="../public/images/nappd-logo.webp" alt="NAPPD">
+    <span class="doc-title">Section 5 — Member portal</span>
+  </div>
+  <h2>5. For members — the member portal</h2>
+  <p class="lead">Once approved, members sign in to reach their own area of the platform. Everything here is personal to the member.</p>
+
+  <h3>Your dashboard</h3>
+  <p>The member dashboard (<span class="kbd">/member/dashboard</span>) welcomes you and shows quick links to everything below.</p>
+
+  <h3>What members can do</h3>
+  <table>
+    <tr><th>Area</th><th>What you can do there</th></tr>
+    <tr><td><strong>Profile</strong></td><td>View and update your personal details, contact information and photo</td></tr>
+    <tr><td><strong>Membership</strong></td><td>See your member number, membership category, status, and the full history of status changes</td></tr>
+    <tr><td><strong>My events</strong></td><td>Register for upcoming events and see your registrations</td></tr>
+    <tr><td><strong>Resources</strong></td><td>Download documents from the member-only section of the resource library</td></tr>
+    <tr><td><strong>Settings</strong></td><td>Change your password and sign out</td></tr>
+  </table>
+
+  <h3>Registering for an event</h3>
+  <ol class="steps">
+    <li>Go to <strong>Events</strong> (public page) or <strong>My events</strong> in your portal.</li>
+    <li>Open the event you want and click <span class="ui-chip">Register</span>.</li>
+    <li>If the event has limited spaces, you may join a <strong>waitlist</strong> — you will be moved up automatically if a space opens.</li>
+    <li>Your registration appears under <strong>My events</strong>. Staff can see your registration on their side too.</li>
+  </ol>
+
+  <div class="callout tip">
+    <span class="label">Tip</span>
+    Keep your profile email up to date — it is how the platform links your account to your member record, and how event confirmations reach you.
+  </div>
+
+  <div class="footer-note"><span>NAPPD Digital Platform — User Guide v1.0</span><span>Section 5</span></div>
+</div>
+
+<!-- ==================== 6. ADMIN DASHBOARD ==================== -->
+<div class="page content">
+  <div class="content-header">
+    <img src="../public/images/nappd-logo.webp" alt="NAPPD">
+    <span class="doc-title">Section 6 — Admin dashboard</span>
+  </div>
+  <h2>6. For staff — the admin dashboard</h2>
+  <p class="lead">The admin portal is the staff control centre. After signing in, staff land on the dashboard, which is designed to answer one question instantly: <em>what needs my attention today?</em></p>
+
+  <h3>Finding your way around</h3>
+  <ul>
+    <li><strong>Left sidebar</strong> — all the areas you can access, grouped into Overview, Membership, Work, Operations and Administration. You only see sections your role allows.</li>
+    <li><strong>Top bar</strong> — shows where you are, a link to view the public website, and the sign-out button.</li>
+    <li><strong>Mobile?</strong> — tap the menu icon at the top to open the same navigation.</li>
+  </ul>
+
+  <h3>What the dashboard shows</h3>
+  <ul>
+    <li><strong>KPI cards</strong> — total members, pending applications, upcoming events, open enquiries. Each card is a shortcut — click it to jump to that work queue.</li>
+    <li><strong>Needs attention</strong> — a combined list of pending applications and unanswered enquiries waiting for action.</li>
+    <li><strong>Quick actions</strong> — one-click shortcuts to review applications, create an event or programme, and open the enquiry inbox.</li>
+    <li><strong>Chart</strong> — event registrations over recent months, so you can see engagement at a glance.</li>
+  </ul>
+
+  <div class="callout">
+    <span class="label">Golden rule</span>
+    If something appears under "Needs attention", it is waiting for a human decision — the platform surfaces work but never acts on it for you.
+  </div>
+
+  <div class="footer-note"><span>NAPPD Digital Platform — User Guide v1.0</span><span>Section 6</span></div>
+</div>
+
+<!-- ==================== 7. APPLICATIONS ==================== -->
+<div class="page content">
+  <div class="content-header">
+    <img src="../public/images/nappd-logo.webp" alt="NAPPD">
+    <span class="doc-title">Section 7 — Membership applications</span>
+  </div>
+  <h2>7. Managing membership applications</h2>
+  <p class="lead">When someone applies to join NAPPD online, their application lands in the review queue. This is where membership staff work.</p>
+
+  <h3>The applications queue</h3>
+  <p>Go to <span class="ui-chip">Admin → Membership → Applications</span>. The queue shows every application with tabs to filter by status: <span class="badge blue">Pending</span> <span class="badge amber">In review</span> <span class="badge green">Approved</span> <span class="badge red">Declined</span>.</p>
+
+  <h3>Reviewing one application</h3>
+  <ol class="steps">
+    <li>Click an application to open its detail page — you see everything the applicant submitted.</li>
+    <li>Check the details carefully (name, contact info, district, category, organisation if given).</li>
+    <li>Choose an action (see below).</li>
+  </ol>
+
+  <h3>The four decisions</h3>
+  <table>
+    <tr><th>Action</th><th>What it does</th></tr>
+    <tr><td><strong>Start review</strong></td><td>Marks the application as "in review" so colleagues know someone is working on it</td></tr>
+    <tr><td><strong>Request information</strong></td><td>Sends the applicant an email asking for missing details; the application stays open</td></tr>
+    <tr><td><strong>Approve</strong></td><td>Creates the member record and organisation record automatically, assigns a member number, emails the applicant, and logs everything</td></tr>
+    <tr><td><strong>Decline</strong></td><td>Records the decision with a reason and notifies the applicant politely</td></tr>
+  </table>
+
+  <h3>Correcting mistakes</h3>
+  <p>Staff can <strong>edit an application</strong> before deciding — useful for fixing typos or completing missing fields on the applicant's behalf. Once approved, the member record takes over and is managed under Members.</p>
+
+  <div class="callout tip">
+    <span class="label">Tip</span>
+    Always add a clear reason when declining or requesting information — the applicant receives it by email, and it is kept in the audit log.
+  </div>
+
+  <div class="footer-note"><span>NAPPD Digital Platform — User Guide v1.0</span><span>Section 7</span></div>
+</div>
+
+<!-- ==================== 8. MEMBERS & ORGS ==================== -->
+<div class="page content">
+  <div class="content-header">
+    <img src="../public/images/nappd-logo.webp" alt="NAPPD">
+    <span class="doc-title">Section 8 — Members &amp; organisations</span>
+  </div>
+  <h2>8. Managing members &amp; organisations</h2>
+  <p class="lead">Once applications are approved, they become member records. This section covers day-to-day member administration.</p>
+
+  <h3>The members list</h3>
+  <p><span class="ui-chip">Admin → Membership → Members</span> shows every member with their number, name, category and status. Use the status tabs to filter (active, lapsed, suspended, withdrawn).</p>
+
+  <h3>Opening a member's record</h3>
+  <p>Click a member's name to open their detail page, where staff can:</p>
+  <ul>
+    <li><strong>Change membership status</strong> — e.g. mark a member as suspended or lapsed, with a reason that is recorded in their status history.</li>
+    <li><strong>Edit details</strong> — correct names, contacts, district, or category when a member asks.</li>
+    <li><strong>See history</strong> — every status change is kept, so you can always answer "when did this member join / change status?"</li>
+    <li><strong>Delete</strong> — only when truly needed (e.g. a duplicate record). The platform protects you: if the member has event registrations, deletion is blocked so nothing is lost — remove those first or contact an administrator.</li>
+  </ul>
+
+  <h3>Organisations</h3>
+  <p><span class="ui-chip">Admin → Organisations</span> lists member organisations. Click one to:</p>
+  <ul>
+    <li>Edit its details — name, type, registration number, province/district, contacts, description.</li>
+    <li>Change its status (pending, active, lapsed, suspended, withdrawn).</li>
+  </ul>
+
+  <div class="callout warn">
+    <span class="label">Careful</span>
+    Member and organisation changes affect real people's records. Every edit and status change is written to the audit log with your name — double-check before saving.
+  </div>
+
+  <div class="footer-note"><span>NAPPD Digital Platform — User Guide v1.0</span><span>Section 8</span></div>
+</div>
+
+<!-- ==================== 9. ENQUIRIES ==================== -->
+<div class="page content">
+  <div class="content-header">
+    <img src="../public/images/nappd-logo.webp" alt="NAPPD">
+    <span class="doc-title">Section 9 — Enquiries</span>
+  </div>
+  <h2>9. Handling enquiries</h2>
+  <p class="lead">Every message sent through the website's contact form lands in the enquiry inbox — nothing gets lost in email.</p>
+
+  <h3>The enquiry inbox</h3>
+  <p><span class="ui-chip">Admin → Enquiries</span> lists all messages with tabs for status: <span class="badge blue">New</span> <span class="badge amber">Open</span> <span class="badge green">Resolved</span>.</p>
+
+  <h3>Working an enquiry</h3>
+  <ol class="steps">
+    <li>Open the enquiry to read the full message.</li>
+    <li><strong>Reply by email</strong> to the sender (their email is shown on the record), then come back and update the status.</li>
+    <li>Set the status: <strong>Open</strong> while you work on it, <strong>Resolved</strong> when done.</li>
+    <li>Add <strong>internal notes</strong> — visible only to staff — for handovers ("waiting for documents from applicant").</li>
+    <li>If the message is spam or a duplicate, you can <strong>delete</strong> it (also recorded in the audit log).</li>
+  </ol>
+
+  <div class="callout tip">
+    <span class="label">Tip</span>
+    Check the inbox daily — the dashboard counts open enquiries, so a growing number means messages are waiting.
+  </div>
+
+  <div class="footer-note"><span>NAPPD Digital Platform — User Guide v1.0</span><span>Section 9</span></div>
+</div>
+
+<!-- ==================== 10. CONTENT ==================== -->
+<div class="page content">
+  <div class="content-header">
+    <img src="../public/images/nappd-logo.webp" alt="NAPPD">
+    <span class="doc-title">Section 10 — Content</span>
+  </div>
+  <h2>10. Events, programmes, resources &amp; news</h2>
+  <p class="lead">This is where staff publish everything the public sees. All four areas work the same way: a list page, an edit page, and delete where appropriate.</p>
+
+  <h3>The pattern (same everywhere)</h3>
+  <table>
+    <tr><th>On the list page you can…</th><th>On the edit page you can…</th></tr>
+    <tr><td>See all items with status badges</td><td>Create a new item ("New …" button at top)</td></tr>
+    <tr><td>Filter by status tabs</td><td>Edit every field and save</td></tr>
+    <tr><td>Click <span class="ui-chip">Edit</span> to open the item</td><td>Change status — e.g. draft → published → archived</td></tr>
+    <tr><td>Click <span class="ui-chip">Delete</span> to remove (asks you to confirm)</td><td>Delete (asks you to confirm)</td></tr>
+  </table>
+
+  <h3>Events</h3>
+  <p><span class="ui-chip">Admin → Events</span> — create workshops, conferences, webinars. Set the date, venue (or mark online), capacity, and eligibility (open to all or members only). The list shows registration counts so you can see interest at a glance. Registrations and waitlists are managed automatically when members register.</p>
+
+  <h3>Programmes</h3>
+  <p><span class="ui-chip">Admin → Programmes</span> — NAPPD's programmes and projects. Each has a name, description, thematic area, province, status and publication state. These appear on the public Programmes page.</p>
+
+  <h3>Resources</h3>
+  <p><span class="ui-chip">Admin → Resources</span> — the document library. Upload guides, forms and reports with a title, category, access level (public, members only, or staff only) and status. Members see the member-level documents in their portal.</p>
+
+  <h3>News &amp; articles</h3>
+  <p><span class="ui-chip">Admin → News</span> — publish articles and announcements. Items have a status workflow: <strong>draft</strong> (invisible), <strong>published</strong> (live with a publish date), <strong>archived</strong> (hidden but kept). The publish date is preserved if you edit a live article later.</p>
+
+  <div class="callout warn">
+    <span class="label">Deleting content</span>
+    Delete is permanent. Deleting an event also removes its registrations and waitlist. If you only want something off the website, use status <strong>archived</strong> or <strong>unpublished</strong> instead — it's reversible.
+  </div>
+
+  <div class="footer-note"><span>NAPPD Digital Platform — User Guide v1.0</span><span>Section 10</span></div>
+</div>
+
+<!-- ==================== 11. ADMIN TOOLS ==================== -->
+<div class="page content">
+  <div class="content-header">
+    <img src="../public/images/nappd-logo.webp" alt="NAPPD">
+    <span class="doc-title">Section 11 — Admin tools</span>
+  </div>
+  <h2>11. Donations, users, reports, audit &amp; settings</h2>
+  <p class="lead">The remaining admin areas handle money records, staff accounts, reporting and system configuration.</p>
+
+  <h3>Donations</h3>
+  <p><span class="ui-chip">Admin → Donations</span> shows donation records with amounts, status (pending/confirmed/failed) and totals. Anonymous donations are displayed without donor names. <em>Note: online payment collection is not yet switched on — this screen becomes active once the payment provider is configured.</em></p>
+
+  <h3>Users &amp; roles</h3>
+  <p><span class="ui-chip">Admin → Users</span> lists staff accounts. From here an administrator can:</p>
+  <ul>
+    <li><strong>Invite staff</strong> — create an account and send login details by email.</li>
+    <li><strong>Assign roles</strong> — give each person the role matching their job (see Section 12).</li>
+    <li><strong>Revoke access</strong> — remove roles or disable an account when someone leaves.</li>
+  </ul>
+  <p>Every role change is recorded in the audit log.</p>
+
+  <h3>Reports</h3>
+  <p><span class="ui-chip">Admin → Reports</span> brings the numbers together: membership totals, programme counts, content published, donation totals, and a province-by-province breakdown — useful for board reports and donor updates.</p>
+
+  <h3>Audit log</h3>
+  <p><span class="ui-chip">Admin → Audit</span> is the security camera of the platform. It lists every sensitive action — logins, approvals, edits, deletions, role changes — with who did it, what, and when. Filter by action type to investigate anything.</p>
+
+  <h3>Settings</h3>
+  <p><span class="ui-chip">Admin → Settings</span> holds site-wide configuration values (contact details, announcement text, etc.). Changes here apply across the platform.</p>
+
+  <div class="footer-note"><span>NAPPD Digital Platform — User Guide v1.0</span><span>Section 11</span></div>
+</div>
+
+<!-- ==================== 12. ROLES ==================== -->
+<div class="page content">
+  <div class="content-header">
+    <img src="../public/images/nappd-logo.webp" alt="NAPPD">
+    <span class="doc-title">Section 12 — Roles</span>
+  </div>
+  <h2>12. Staff roles explained</h2>
+  <p class="lead">Each staff member gets one or more roles. Roles decide which admin sections they can see and use — no more, no less.</p>
+
+  <table>
+    <tr><th>Role</th><th>Main duties on the platform</th></tr>
+    <tr><td><strong>Super Admin</strong></td><td>Full access to everything, including user management and settings</td></tr>
+    <tr><td><strong>Executive Director</strong></td><td>Oversees all areas — membership, programmes, events, content, donations, users</td></tr>
+    <tr><td><strong>Membership Officer</strong></td><td>Reviews and approves applications, manages members and organisations, handles enquiries</td></tr>
+    <tr><td><strong>Programme Officer</strong></td><td>Creates and manages programmes and projects</td></tr>
+    <tr><td><strong>MEL Officer</strong></td><td>Monitoring, evaluation and learning — indicators, results, reports</td></tr>
+    <tr><td><strong>Communications Officer</strong></td><td>News, articles, resources, announcements, enquiries</td></tr>
+    <tr><td><strong>Resource Manager</strong></td><td>Resource library and media</td></tr>
+    <tr><td><strong>Event Coordinator</strong></td><td>Events and attendance</td></tr>
+    <tr><td><strong>Finance Officer</strong></td><td>Donations, reconciliation, financial reports</td></tr>
+    <tr><td><strong>Member Org Representative</strong></td><td>Member-level access only</td></tr>
+    <tr><td><strong>Individual Member</strong></td><td>Member-level access only</td></tr>
+    <tr><td><strong>Restricted Auditor</strong></td><td>Read-only access to reports, audit log and membership records</td></tr>
+  </table>
+
+  <div class="callout tip">
+    <span class="label">Tip</span>
+    Give people the smallest role that lets them do their job — it keeps the audit trail meaningful and limits risk if an account is ever compromised.
+  </div>
+
+  <div class="footer-note"><span>NAPPD Digital Platform — User Guide v1.0</span><span>Section 12</span></div>
+</div>
+
+<!-- ==================== 13. FAQ ==================== -->
+<div class="page content">
+  <div class="content-header">
+    <img src="../public/images/nappd-logo.webp" alt="NAPPD">
+    <span class="doc-title">Section 13 — FAQ</span>
+  </div>
+  <h2>13. Frequently asked questions</h2>
+  <p class="lead">Quick answers to the things people ask most.</p>
+
+  <h3>I applied for membership — how do I know what's happening?</h3>
+  <p>Use the <strong>membership status</strong> page with your reference number or email. Staff decisions (approved, declined, information requested) also trigger an email to you.</p>
+
+  <h3>I was approved but can't see my member area.</h3>
+  <p>Sign in using the <strong>same email address you applied with</strong>. If you have never signed in before, create an account on the sign-in page with that email — the platform links it to your member record automatically.</p>
+
+  <h3>Why can't I see a menu item in the admin portal?</h3>
+  <p>Your role doesn't include that permission. Ask your administrator to check your roles under <span class="ui-chip">Admin → Users</span>.</p>
+
+  <h3>Can I undo a delete?</h3>
+  <p>No — deletes are permanent (this is deliberate, for data safety). For content you want off the website but might want back, use <strong>archived</strong> or <strong>unpublished</strong> status instead. For members with registrations, deletion is blocked automatically.</p>
+
+  <h3>Where do I see who changed something?</h3>
+  <p><span class="ui-chip">Admin → Audit</span> — every sensitive action records the person, action and time.</p>
+
+  <h3>How do members register for events?</h3>
+  <p>Members sign in and use <strong>My events</strong>, or register from the public Events page. Registrations appear on the event's admin page so staff can see numbers and manage the waitlist.</p>
+
+  <h3>What if I enter something wrong?</h3>
+  <p>Most things can be edited after saving — open the item and change it. If a change would break a record (like deleting a member who has event history), the platform will stop you and explain why.</p>
+
+  <h3>Who do I contact for help?</h3>
+  <p>Contact the NAPPD office, or the staff member responsible for your area. For account problems, ask an administrator to check <span class="ui-chip">Admin → Users</span>.</p>
+
+  <div class="callout">
+    <span class="label">Remember</span>
+    When in doubt: the dashboard shows what needs attention, the audit log shows what already happened, and every destructive action asks you to confirm first.
+  </div>
+
+  <div class="footer-note"><span>NAPPD Digital Platform — User Guide v1.0</span><span>Section 13</span></div>
+</div>
+
+</body>
+</html>
