@@ -1,7 +1,7 @@
 # NAPPD Digital Platform
 
 Enterprise full-stack platform for the **National Association of Persons with
-Psychosocial Disabilities (NAPPD), Zimbabwe** — developed by KuWeX Studios.
+Psychosocial Disabilities (NAPPD), Zimbabwe**.
 
 ## Stack
 
@@ -16,10 +16,10 @@ Psychosocial Disabilities (NAPPD), Zimbabwe** — developed by KuWeX Studios.
 | Area | Status |
 |---|---|
 | Public website (home, about, mission, programmes, news, events, resources, contact, membership, donate, legal) | Implemented |
-| Member portal (`/member`) | Implemented (dashboard; module pages in progress) |
-| Admin portal (`/admin`) | Implemented (dashboard + module stubs with live data) |
-| Membership CRM + application workflow | API + schema implemented; review UI in progress |
-| Events, resources FTS, donations (provider-abstracted), MEL, CMS | Schema + APIs implemented; UIs in progress |
+| Member portal (`/member`) | Implemented (dashboard, profile, membership, events, resources, settings) |
+| Admin portal (`/admin`) | Implemented — live data + management UIs for all modules |
+| Membership CRM + application workflow | Implemented — review queue, approve/decline/info-request, audit logging |
+| Events, resources, donations, programmes, news, enquiries, users/roles, audit, reports, settings | Implemented — live admin management UIs |
 
 ## Getting started
 

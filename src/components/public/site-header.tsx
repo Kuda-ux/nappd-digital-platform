@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -10,38 +11,33 @@ import { siteConfig } from "@/config/site";
 const primaryNav = [
   { label: "Home", href: "/" },
   { label: "About NAPPD", href: "/about" },
-  { label: "Our Mission and Objectives", href: "/mission-and-objectives" },
-  { label: "Programmes and Projects", href: "/programmes" },
-  { label: "News and Activities", href: "/news" },
+  { label: "Our Work", href: "/programmes" },
+  { label: "News & Stories", href: "/news" },
   { label: "Resources", href: "/resources" },
+  { label: "Get Involved", href: "/membership" },
   { label: "Contact Us", href: "/contact" },
 ];
 
 const secondaryNav = [
+  { label: "Projects", href: "/programmes" },
   { label: "Events", href: "/events" },
-  { label: "Donate", href: "/donate" },
   { label: "Member Login", href: "/login" },
 ];
 
 export function Wordmark({ light }: { light?: boolean }) {
   return (
     <Link href="/" className="flex items-center gap-2.5" aria-label={`${siteConfig.name} — home`}>
-      <span
-        className={cn(
-          "flex h-9 w-9 items-center justify-center rounded-sm font-heading text-sm font-bold",
-          light ? "bg-accent text-accent-foreground" : "bg-primary text-primary-foreground"
-        )}
-        aria-hidden="true"
-      >
-        N
-      </span>
-      <span className="flex flex-col leading-none">
-        <span className={cn("font-heading text-lg font-bold tracking-tight", light ? "text-white" : "text-primary")}>
-          NAPPD
-        </span>
-        <span className={cn("text-[10px] font-medium uppercase tracking-[0.18em]", light ? "text-white/70" : "text-muted-foreground")}>
-          Zimbabwe
-        </span>
+      {/* Official NAPPD logo — asset must not be recoloured or distorted */}
+      <Image
+        src="/images/nappd-logo.webp"
+        alt=""
+        width={220}
+        height={110}
+        priority
+        className={cn("h-11 w-auto object-contain", light && "rounded-sm")}
+      />
+      <span className="sr-only">
+        {siteConfig.name} — {siteConfig.tagline}
       </span>
     </Link>
   );

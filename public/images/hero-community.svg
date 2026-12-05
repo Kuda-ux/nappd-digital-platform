@@ -1,38 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Abstract illustration of community connection">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 675" role="img" aria-label="Illustration of a community discussion circle">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#164E43"/>
-      <stop offset="1" stop-color="#287D73"/>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EAF3FC"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
     </linearGradient>
   </defs>
-  <rect width="800" height="600" fill="url(#bg)"/>
-  <!-- concentric community arcs -->
-  <circle cx="400" cy="300" r="230" fill="none" stroke="#D9AD67" stroke-width="2" opacity="0.55"/>
-  <circle cx="400" cy="300" r="180" fill="none" stroke="#E5EEE7" stroke-width="1.5" opacity="0.4"/>
-  <circle cx="400" cy="300" r="130" fill="none" stroke="#D9AD67" stroke-width="1.5" opacity="0.5"/>
-  <!-- connected nodes -->
-  <g fill="#F7F8F4">
-    <circle cx="400" cy="140" r="14"/>
-    <circle cx="560" cy="300" r="14"/>
-    <circle cx="400" cy="460" r="14"/>
-    <circle cx="240" cy="300" r="14"/>
-    <circle cx="505" cy="195" r="10"/>
-    <circle cx="505" cy="405" r="10"/>
-    <circle cx="295" cy="195" r="10"/>
-    <circle cx="295" cy="405" r="10"/>
+  <rect width="900" height="675" fill="url(#sky)"/>
+  <!-- ground -->
+  <ellipse cx="450" cy="600" rx="380" ry="60" fill="#DCE4EC"/>
+  <!-- discussion circle: seated figures -->
+  <g>
+    <!-- back row -->
+    <g transform="translate(300,330)">
+      <circle cx="0" cy="-46" r="26" fill="#647D92"/>
+      <path d="M-38 60 Q-38 10 0 10 Q38 10 38 60 Z" fill="#0057B8"/>
+    </g>
+    <g transform="translate(600,330)">
+      <circle cx="0" cy="-46" r="26" fill="#36B52C"/>
+      <path d="M-38 60 Q-38 10 0 10 Q38 10 38 60 Z" fill="#00A89D"/>
+    </g>
+    <!-- front row -->
+    <g transform="translate(210,430)">
+      <circle cx="0" cy="-40" r="30" fill="#9746AC"/>
+      <path d="M-44 70 Q-44 12 0 12 Q44 12 44 70 Z" fill="#F47B20"/>
+    </g>
+    <g transform="translate(450,470)">
+      <circle cx="0" cy="-40" r="30" fill="#142333"/>
+      <path d="M-44 70 Q-44 12 0 12 Q44 12 44 70 Z" fill="#0057B8"/>
+    </g>
+    <g transform="translate(690,430)">
+      <circle cx="0" cy="-40" r="30" fill="#FFC600"/>
+      <path d="M-44 70 Q-44 12 0 12 Q44 12 44 70 Z" fill="#E51D35"/>
+    </g>
+    <!-- connecting arcs -->
+    <g stroke="#647D92" stroke-width="2.5" fill="none" opacity="0.55">
+      <path d="M300 360 Q450 300 600 360"/>
+      <path d="M210 470 Q450 400 690 470"/>
+      <path d="M450 510 Q450 430 450 400" stroke-dasharray="6 6"/>
+    </g>
+    <!-- raised hands / participation -->
+    <g fill="#00B9E8">
+      <path d="M255 380 q10 -18 22 -6 q-10 4 -14 12 Z"/>
+      <path d="M645 380 q-10 -18 -22 -6 q10 4 14 12 Z"/>
+    </g>
   </g>
-  <g stroke="#D9AD67" stroke-width="1.5" opacity="0.6">
-    <line x1="400" y1="140" x2="560" y2="300"/>
-    <line x1="560" y1="300" x2="400" y2="460"/>
-    <line x1="400" y1="460" x2="240" y2="300"/>
-    <line x1="240" y1="300" x2="400" y2="140"/>
-    <line x1="400" y1="140" x2="505" y2="195"/>
-    <line x1="560" y1="300" x2="505" y2="405"/>
-    <line x1="400" y1="460" x2="295" y2="405"/>
-    <line x1="240" y1="300" x2="295" y2="195"/>
-    <line x1="505" y1="195" x2="505" y2="405"/>
-    <line x1="295" y1="195" x2="295" y2="405"/>
+  <!-- centre emblem: connected nodes -->
+  <g transform="translate(450,255)">
+    <circle r="46" fill="#102B46"/>
+    <circle r="30" fill="#00B9E8"/>
+    <circle r="14" fill="#FFFFFF"/>
+    <g fill="#FFFFFF">
+      <circle cx="0" cy="-52" r="6"/><circle cx="45" cy="26" r="6"/><circle cx="-45" cy="26" r="6"/>
+    </g>
   </g>
-  <circle cx="400" cy="300" r="26" fill="#D9AD67"/>
-  <circle cx="400" cy="300" r="12" fill="#164E43"/>
 </svg>

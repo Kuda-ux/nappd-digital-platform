@@ -1,38 +1,54 @@
 import { getDb } from "@/db";
 import { siteSettings } from "@/db/schema";
-import { desc } from "drizzle-orm";
+import { asc } from "drizzle-orm";
+import { SettingRow } from "./setting-row";
 
 export const dynamic = "force-dynamic";
 
-export default async function Page() {
+export default async function SettingsPage() {
   const db = getDb();
-  let rows: any[] = [];
-  try {
-    rows = await db.select().from(siteSettings).orderBy(desc((siteSettings as any).createdAt)).limit(50) as any[];
-  } catch {
-    rows = [];
-  }
-  const cols = rows[0] ? Object.keys(rows[0]).slice(0, 6) : [];
+  const rows = await db.select().from(siteSettings).orderBy(asc(siteSettings.key));
+
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-heading text-3xl font-bold">Site settings</h1>
-        <p className="mt-1 text-muted-foreground">{rows.length} record(s). Module UI in progress.</p>
+        <h1 className="font-heading text-3xl font-bold">Settings</h1>
+        <p className="mt-1 text-muted-foreground">
+          Organisation-wide configuration stored in <code className="rounded bg-muted px-1">site_settings</code>.
+          Values are stored as JSON — enter plain text for string values.
+        </p>
       </div>
-      <div className="overflow-x-auto rounded-lg border border-border bg-card">
-        <table className="w-full text-sm">
-          <thead className="border-b border-border bg-muted/50">
-            <tr>{cols.length ? cols.map((k)=><th key={k} className="px-4 py-3 text-left font-semibold capitalize">{k.replace(/([A-Z])/g,' ')}</th>) : <th className="px-4 py-3 text-left font-semibold">No records</th>}</tr>
-          </thead>
-          <tbody>
-            {rows.map((r,i)=>(
-              <tr key={i} className="border-b border-border last:border-0">
-                {cols.map((k)=><td key={k} className="max-w-48 truncate px-4 py-3">{String(r[k]??'—')}</td>)}
+
+      {rows.length === 0 ? (
+        <div className="rounded-lg border border-border bg-card p-10 text-center text-muted-foreground">
+          No settings configured yet.
+        </div>
+      ) : (
+        <div className="overflow-x-auto rounded-lg border border-border bg-card">
+          <table className="w-full text-sm">
+            <thead className="border-b border-border bg-muted/50">
+              <tr>
+                <th className="px-4 py-3 text-left font-semibold">Key</th>
+                <th className="px-4 py-3 text-left font-semibold">Value</th>
+                <th className="px-4 py-3 text-left font-semibold">Public</th>
+                <th className="px-4 py-3 text-left font-semibold">Updated</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {rows.map((s) => (
+                <SettingRow
+                  key={s.id}
+                  id={s.id}
+                  settingKey={s.key}
+                  value={s.value}
+                  isPublic={s.isPublic}
+                  updatedAt={s.updatedAt}
+                />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

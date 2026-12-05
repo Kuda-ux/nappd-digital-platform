@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Illustration of a community workshop">
+  <rect width="800" height="600" fill="#102B46"/>
+  <!-- presentation board -->
+  <rect x="230" y="120" width="340" height="200" rx="8" fill="#FFFFFF"/>
+  <rect x="230" y="120" width="340" height="200" rx="8" fill="none" stroke="#647D92" stroke-width="3"/>
+  <!-- chart on board -->
+  <g>
+    <rect x="270" y="220" width="36" height="70" rx="4" fill="#0057B8"/>
+    <rect x="322" y="185" width="36" height="105" rx="4" fill="#00B9E8"/>
+    <rect x="374" y="245" width="36" height="45" rx="4" fill="#36B52C"/>
+    <rect x="426" y="205" width="36" height="85" rx="4" fill="#9746AC"/>
+    <line x1="255" y1="300" x2="485" y2="300" stroke="#526477" stroke-width="3"/>
+  </g>
+  <text x="400" y="165" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#142333">Community Workshop</text>
+  <!-- presenter -->
+  <g transform="translate(400,90)">
+    <circle cx="0" cy="-16" r="14" fill="#FFC600"/>
+    <path d="M-20 30 Q-20 4 0 4 Q20 4 20 30 Z" fill="#E51D35"/>
+  </g>
+  <!-- audience -->
+  <g>
+    <g transform="translate(140,470)"><circle cy="-30" r="24" fill="#647D92"/><path d="M-34 50 Q-34 6 0 6 Q34 6 34 50 Z" fill="#00A89D"/></g>
+    <g transform="translate(300,500)"><circle cy="-26" r="22" fill="#9746AC"/><path d="M-30 46 Q-30 4 0 4 Q30 4 30 46 Z" fill="#F47B20"/></g>
+    <g transform="translate(500,500)"><circle cy="-26" r="22" fill="#36B52C"/><path d="M-30 46 Q-30 4 0 4 Q30 4 30 46 Z" fill="#0057B8"/></g>
+    <g transform="translate(660,470)"><circle cy="-30" r="24" fill="#00B9E8"/><path d="M-34 50 Q-34 6 0 6 Q34 6 34 50 Z" fill="#E51D35"/></g>
+  </g>
+  <!-- floor line -->
+  <rect x="0" y="540" width="800" height="60" fill="#0B2B45"/>
+</svg>

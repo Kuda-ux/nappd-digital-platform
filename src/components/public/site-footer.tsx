@@ -27,7 +27,7 @@ const footerNav = {
 export function SiteFooter() {
   const year = new Date().getFullYear();
   return (
-    <footer className="mt-auto border-t border-border bg-primary text-primary-foreground">
+    <footer className="mt-auto border-t border-white/10 bg-navy text-navy-foreground">
       <div className="mx-auto max-w-[90rem] px-4 py-14 sm:px-6">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2">
@@ -61,12 +61,11 @@ export function SiteFooter() {
             </nav>
           ))}
         </div>
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-primary-foreground/15 pt-6 text-xs text-primary-foreground/60 sm:flex-row sm:items-center">
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/15 pt-6 text-xs text-navy-foreground/60 sm:flex-row sm:items-center">
           <p>
             © {year} {siteConfig.legalName}. All rights reserved.
           </p>
           <p>
-            Platform developed by KuWeX Studios ·{" "}
             <Link href="/accessibility" className="underline hover:text-white">
               Accessibility statement
             </Link>

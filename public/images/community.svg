@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Illustration of community volunteers">
+  <rect width="800" height="600" fill="#F3F6F9"/>
+  <!-- sun/hope arc -->
+  <path d="M400 90 A 310 310 0 0 1 710 400" fill="none" stroke="#00B9E8" stroke-width="10" stroke-linecap="round" opacity="0.6"/>
+  <path d="M400 90 A 240 240 0 0 1 640 330" fill="none" stroke="#36B52C" stroke-width="8" stroke-linecap="round" opacity="0.5"/>
+  <!-- hands reaching -->
+  <g fill="#142333">
+    <path d="M330 300 q-30 -20 -50 -50 q30 5 55 25 Z"/>
+    <path d="M470 300 q30 -20 50 -50 q-30 5 -55 25 Z"/>
+  </g>
+  <!-- figures -->
+  <g transform="translate(400,330)">
+    <circle cy="-60" r="34" fill="#0057B8"/>
+    <path d="M-52 80 Q-52 10 0 10 Q52 10 52 80 Z" fill="#647D92"/>
+  </g>
+  <g transform="translate(240,380)">
+    <circle cy="-40" r="26" fill="#9746AC"/>
+    <path d="M-38 60 Q-38 6 0 6 Q38 6 38 60 Z" fill="#F47B20"/>
+  </g>
+  <g transform="translate(560,380)">
+    <circle cy="-40" r="26" fill="#36B52C"/>
+    <path d="M-38 60 Q-38 6 0 6 Q38 6 38 60 Z" fill="#00A89D"/>
+  </g>
+  <!-- ground -->
+  <rect x="0" y="470" width="800" height="130" fill="#DCE4EC"/>
+  <!-- small houses/community -->
+  <g fill="#647D92">
+    <rect x="90" y="400" width="70" height="55"/>
+    <path d="M80 400 L125 365 L170 400 Z" fill="#102B46"/>
+    <rect x="640" y="395" width="70" height="60"/>
+    <path d="M630 395 L675 360 L720 395 Z" fill="#102B46"/>
+  </g>
+</svg>

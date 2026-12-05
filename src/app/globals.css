@@ -7,41 +7,46 @@
  * semantic utilities (bg-primary, text-foreground, etc.), never raw hex.
  */
 :root {
-  /* Brand */
-  --color-primary: #164e43;
-  --color-primary-foreground: #f7f8f4;
-  --color-secondary: #287d73;
+  /* Brand — derived from the official NAPPD logo palette */
+  --color-primary: #0057b8;            /* Royal Blue — primary actions */
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #102b46;          /* Dark Navy — institutional branding */
   --color-secondary-foreground: #ffffff;
-  --color-accent: #d9ad67;
-  --color-accent-foreground: #142824;
+  --color-accent: #00b9e8;             /* Cyan — engagement accent */
+  --color-accent-foreground: #0b2b45;
+  --color-navy: #102b46;               /* Deep institutional bands */
+  --color-navy-foreground: #eaf3fc;
+  --color-slate: #647d92;              /* Slate Blue — logo supporting tone */
+  --color-slate-foreground: #ffffff;
 
   /* Surfaces & text */
-  --color-background: #f7f8f4;
-  --color-foreground: #142824;
+  --color-background: #ffffff;
+  --color-foreground: #142333;
   --color-card: #ffffff;
-  --color-muted: #e5eee7;
-  --color-muted-foreground: #52635c;
-  --color-border: #d4ddd6;
+  --color-muted: #f3f6f9;
+  --color-muted-foreground: #526477;
+  --color-border: #dce4ec;
+  --color-soft-blue: #eaf3fc;
 
   /* Status */
   --color-success: #1e7a4f;
   --color-success-foreground: #ffffff;
   --color-warning: #b07d2b;
-  --color-warning-foreground: #142824;
-  --color-destructive: #a03d3d;
+  --color-warning-foreground: #142333;
+  --color-destructive: #c2253f;
   --color-destructive-foreground: #ffffff;
-  --color-info: #2b5f8a;
+  --color-info: #0057b8;
   --color-info-foreground: #ffffff;
 
   /* Focus */
-  --color-focus-ring: #287d73;
+  --color-focus-ring: #0057b8;
 
-  /* Chart palette (accessible, colour-blind considerate) */
-  --color-chart-1: #164e43;
-  --color-chart-2: #287d73;
-  --color-chart-3: #d9ad67;
-  --color-chart-4: #7a9b8e;
-  --color-chart-5: #52635c;
+  /* Chart palette (logo-inspired, colour-blind considerate) */
+  --color-chart-1: #0057b8;
+  --color-chart-2: #647d92;
+  --color-chart-3: #00b9e8;
+  --color-chart-4: #36b52c;
+  --color-chart-5: #9746ac;
 
   /* Typography */
   --font-heading: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
@@ -80,6 +85,11 @@
   --color-chart-3: var(--color-chart-3);
   --color-chart-4: var(--color-chart-4);
   --color-chart-5: var(--color-chart-5);
+  --color-navy: var(--color-navy);
+  --color-navy-foreground: var(--color-navy-foreground);
+  --color-slate: var(--color-slate);
+  --color-slate-foreground: var(--color-slate-foreground);
+  --color-soft-blue: var(--color-soft-blue);
   --font-heading: var(--font-heading);
   --font-body: var(--font-body);
   --font-serif: var(--font-serif);

@@ -1,9 +1,9 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getSessionUser } from "@/server/permissions";
-import { getDb, schema } from "@/db";
-import { members, membershipApplications, events, eventRegistrations, announcements } from "@/db/schema";
-import { eq, and, desc, gt, inArray } from "drizzle-orm";
+import { getDb } from "@/db";
+import { members, events, eventRegistrations, announcements } from "@/db/schema";
+import { eq, and, desc, gt } from "drizzle-orm";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
