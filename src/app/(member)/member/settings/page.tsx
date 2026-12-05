@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { user } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { formatDate } from "@/lib/utils";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 
 export const dynamic = "force-dynamic";
 
@@ -46,11 +47,13 @@ export default async function MemberSettingsPage() {
       <section className="rounded-lg border border-destructive/30 bg-card p-6">
         <h2 className="font-heading text-xl font-bold text-destructive">Sign out</h2>
         <p className="mt-2 text-sm text-muted-foreground">End your session on this device.</p>
-        <form action="/api/auth/sign-out" method="post" className="mt-4">
-          <button className="rounded-md border border-destructive/50 px-4 py-2 text-sm font-bold text-destructive transition-colors hover:bg-destructive/10">
-            Sign out
-          </button>
-        </form>
+        <div className="mt-4">
+          <SignOutButton
+            redirectTo="/"
+            label="Sign out"
+            className="border-destructive/50 px-4 py-2 text-destructive hover:bg-destructive/10"
+          />
+        </div>
       </section>
     </div>
   );

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser, hasPermission, type PermissionKey } from "@/server/permissions";
 import { Wordmark } from "@/components/public/site-header";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 
 const NAV: { section: string; items: { href: string; label: string; perm?: PermissionKey }[] }[] = [
   { section: "Overview", items: [{ href: "/admin/dashboard", label: "Dashboard" }] },
@@ -67,9 +68,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <p className="text-sm font-semibold text-muted-foreground">NAPPD Admin Portal</p>
           <div className="flex items-center gap-3">
             <span className="hidden text-sm text-muted-foreground sm:block">{user.email}</span>
-            <form action="/api/auth/sign-out" method="post">
-              <button className="rounded-md border border-border px-3 py-1.5 text-sm font-semibold hover:bg-muted">Sign out</button>
-            </form>
+            <SignOutButton redirectTo="/" />
           </div>
         </header>
         <main className="flex-1 p-4 sm:p-6">{children}</main>

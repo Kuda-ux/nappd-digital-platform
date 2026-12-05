@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/server/permissions";
 import { Wordmark } from "@/components/public/site-header";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 
 const nav = [
   { href: "/member/dashboard", label: "Dashboard" },
@@ -31,9 +32,7 @@ export default async function MemberLayout({ children }: { children: React.React
           </nav>
           <div className="flex items-center gap-3">
             <span className="hidden text-sm text-muted-foreground sm:block">{user.email}</span>
-            <form action="/api/auth/sign-out" method="post">
-              <button className="rounded-md border border-border px-3 py-1.5 text-sm font-semibold hover:bg-muted">Sign out</button>
-            </form>
+            <SignOutButton redirectTo="/" />
           </div>
         </div>
         <nav aria-label="Member mobile" className="border-t border-border px-4 py-2 md:hidden">
