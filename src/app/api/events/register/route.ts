@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb, schema } from "@/db";
 import { events, eventRegistrations, eventWaitlist, members, user } from "@/db/schema";
-import { eq, and, gt, sql, count } from "drizzle-orm";
+import { eq, and, or, gt, sql, count } from "drizzle-orm";
 import { getSessionUser } from "@/server/permissions";
 import { auth } from "@/lib/auth";
 
@@ -46,7 +46,11 @@ export async function POST(req: NextRequest) {
       const m = await db.select().from(members).where(eq(members.id, sessionUser.memberId)).limit(1);
       memberId = m[0]?.id ?? null;
     } else if (sessionUser) {
-      const m = await db.select().from(members).where(eq(members.userId, sessionUser.id)).limit(1);
+      const m = await db
+        .select()
+        .from(members)
+        .where(or(eq(members.userId, sessionUser.id), eq(members.email, sessionUser.email)))
+        .limit(1);
       memberId = m[0]?.id ?? null;
     }
 

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getSessionUser } from "@/server/permissions";
 import { getDb } from "@/db";
 import { members, events, eventRegistrations, announcements } from "@/db/schema";
-import { eq, and, desc, gt } from "drizzle-orm";
+import { eq, and, desc, gt, or } from "drizzle-orm";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +13,9 @@ export default async function MemberDashboard() {
   if (!user) redirect("/login?next=/member/dashboard");
 
   const db = getDb();
-  const memberRows = await db.select().from(members).where(eq(members.userId, user.id)).limit(1);
+  const memberRows = await db.select().from(members)
+    .where(or(eq(members.userId, user.id), eq(members.email, user.email)))
+    .limit(1);
   const member = memberRows[0] ?? null;
 
   const upcoming = member

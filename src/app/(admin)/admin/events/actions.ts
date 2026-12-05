@@ -78,7 +78,9 @@ export async function saveEvent(formData: FormData) {
 
   let eventId = d.id;
   if (d.id) {
-    await db.update(events).set(values).where(eq(events.id, d.id));
+    const existing = await db.select({ publishedAt: events.publishedAt }).from(events).where(eq(events.id, d.id)).limit(1);
+    const keepPublishedAt = d.status === "published" ? (existing[0]?.publishedAt ?? new Date()) : null;
+    await db.update(events).set({ ...values, publishedAt: keepPublishedAt }).where(eq(events.id, d.id));
   } else {
     const [created] = await db.insert(events).values({ ...values, createdBy: actor.id }).returning({ id: events.id });
     eventId = created.id;

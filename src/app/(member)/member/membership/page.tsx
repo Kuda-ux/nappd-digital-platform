@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getSessionUser } from "@/server/permissions";
 import { getDb } from "@/db";
 import { members, membershipCategories, membershipStatusHistory, memberOrganisations, provinces, districts } from "@/db/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, or } from "drizzle-orm";
 import { formatDate, formatDateTime, cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +27,7 @@ export default async function MemberMembershipPage() {
     .leftJoin(provinces, eq(members.provinceId, provinces.id))
     .leftJoin(districts, eq(members.districtId, districts.id))
     .leftJoin(memberOrganisations, eq(members.organisationId, memberOrganisations.id))
-    .where(eq(members.userId, user.id))
+    .where(or(eq(members.userId, user.id), eq(members.email, user.email)))
     .limit(1);
   const row = rows[0];
 

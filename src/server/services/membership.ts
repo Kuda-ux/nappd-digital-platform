@@ -131,6 +131,17 @@ export async function reviewApplication(opts: {
     }
 
     // approve — create member (and organisation for org applicants) atomically
+    // Link to an existing portal account when one exists for this email.
+    let linkedUserId = app.userId;
+    if (!linkedUserId) {
+      const account = await tx
+        .select({ id: user.id })
+        .from(user)
+        .where(sql`lower(${user.email}) = lower(${app.email})`)
+        .limit(1);
+      linkedUserId = account[0]?.id ?? null;
+    }
+
     let organisationId: string | null = null;
     if (app.applicantType === "organisation" && app.organisationName) {
       const [org] = await tx
@@ -156,7 +167,7 @@ export async function reviewApplication(opts: {
       .values({
         memberNumber,
         categoryId: app.categoryId,
-        userId: app.userId,
+        userId: linkedUserId,
         firstName: app.applicantType === "individual" ? app.firstName : null,
         lastName: app.applicantType === "individual" ? app.lastName : null,
         email: app.email,

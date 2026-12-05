@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getSessionUser } from "@/server/permissions";
 import { getDb } from "@/db";
 import { members, events, eventRegistrations } from "@/db/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, or } from "drizzle-orm";
 import { formatDateTime, cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +21,9 @@ export default async function MemberEventsPage() {
   if (!user) redirect("/login?next=/member/events");
 
   const db = getDb();
-  const memberRows = await db.select({ id: members.id }).from(members).where(eq(members.userId, user.id)).limit(1);
+  const memberRows = await db.select({ id: members.id }).from(members)
+    .where(or(eq(members.userId, user.id), eq(members.email, user.email)))
+    .limit(1);
   const memberId = memberRows[0]?.id;
 
   const regs = memberId

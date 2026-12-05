@@ -66,7 +66,9 @@ export async function savePost(formData: FormData) {
 
   let postId = d.id;
   if (d.id) {
-    await db.update(posts).set(values).where(eq(posts.id, d.id));
+    const existing = await db.select({ publishedAt: posts.publishedAt }).from(posts).where(eq(posts.id, d.id)).limit(1);
+    const keepPublishedAt = d.status === "published" ? (existing[0]?.publishedAt ?? new Date()) : null;
+    await db.update(posts).set({ ...values, publishedAt: keepPublishedAt }).where(eq(posts.id, d.id));
   } else {
     const [created] = await db.insert(posts).values({ ...values, createdBy: actor.id }).returning({ id: posts.id });
     postId = created.id;

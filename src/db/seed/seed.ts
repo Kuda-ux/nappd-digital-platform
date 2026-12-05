@@ -20,7 +20,9 @@ try {
 import { getDb, schema } from "../index";
 import {
   provinces,
+  districts,
   ZIMBABWE_PROVINCES,
+  ZIMBABWE_DISTRICTS,
   roles,
   permissions,
   rolePermissions,
@@ -47,11 +49,24 @@ import { auth } from "@/lib/auth";
 const db = getDb();
 
 async function seedProvinces() {
+  const provByCode = new Map<string, string>();
   for (const [i, p] of ZIMBABWE_PROVINCES.entries()) {
-    await db
+    const [row] = await db
       .insert(provinces)
       .values({ name: p.name, code: p.code, sortOrder: i })
-      .onConflictDoNothing({ target: provinces.code });
+      .onConflictDoUpdate({ target: provinces.code, set: { name: p.name, sortOrder: i } })
+      .returning();
+    provByCode.set(p.code, row.id);
+  }
+  for (const [code, names] of Object.entries(ZIMBABWE_DISTRICTS)) {
+    const provinceId = provByCode.get(code);
+    if (!provinceId) continue;
+    for (const name of names) {
+      await db
+        .insert(districts)
+        .values({ provinceId, name })
+        .onConflictDoNothing({ target: [districts.provinceId, districts.name] });
+    }
   }
 }
 
