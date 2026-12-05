@@ -3,9 +3,8 @@ import { posts, postCategories } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { formatDate } from "@/lib/utils";
 import { notFound } from "next/navigation";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { PostForm } from "./post-form";
+import { DetailHeader, StatusBadge } from "@/components/admin/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -25,15 +24,16 @@ export default async function PostFormPage({ params }: { params: Promise<{ id: s
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <Link href="/admin/news" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All articles
-        </Link>
-        <h1 className="mt-3 font-heading text-3xl font-bold">{isNew ? "New article" : post!.title}</h1>
-        <p className="mt-1 text-muted-foreground">
-          {isNew ? "Write a news article or update." : `Slug: ${post!.slug} · Updated ${formatDate(post!.updatedAt)}`}
-        </p>
-      </div>
+      <DetailHeader
+        back={{ href: "/admin/news", label: "All articles" }}
+        title={isNew ? "New article" : post!.title}
+        badges={post ? <StatusBadge status={post.status} /> : undefined}
+        description={
+          isNew
+            ? "Write a news article or update."
+            : `Slug: ${post!.slug} · Updated ${formatDate(post!.updatedAt)}`
+        }
+      />
 
       <PostForm post={post} categoryOptions={categoryOptions} />
     </div>

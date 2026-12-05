@@ -1,17 +1,22 @@
 import Link from "next/link";
+import { Newspaper } from "lucide-react";
 import { getDb } from "@/db";
 import { posts, postCategories } from "@/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
-import { formatDate, cn } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
+import { ButtonLink } from "@/components/ui/button";
+import {
+  PageHeader,
+  FilterTabs,
+  DataTable,
+  Th,
+  Td,
+  Tr,
+  StatusBadge,
+  EmptyState,
+} from "@/components/admin/ui";
 
 export const dynamic = "force-dynamic";
-
-const STATUS_STYLES: Record<string, string> = {
-  draft: "bg-muted text-muted-foreground",
-  scheduled: "bg-info/10 text-info",
-  published: "bg-success/10 text-success",
-  archived: "bg-muted text-muted-foreground",
-};
 
 export default async function NewsPage({
   searchParams,
@@ -34,83 +39,85 @@ export default async function NewsPage({
     .from(posts)
     .groupBy(posts.status);
 
+  const countFor = (s: string) => Number(counts.find((x) => x.status === s)?.c ?? 0);
+
+  const tabs = [
+    { value: "", label: "All", count: counts.reduce((a, b) => a + Number(b.c), 0) },
+    { value: "draft", label: "Draft", count: countFor("draft") },
+    { value: "scheduled", label: "Scheduled", count: countFor("scheduled") },
+    { value: "published", label: "Published", count: countFor("published") },
+    { value: "archived", label: "Archived", count: countFor("archived") },
+  ];
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-heading text-3xl font-bold">News & articles</h1>
-          <p className="mt-1 text-muted-foreground">
-            {rows.length} article(s). Published posts appear on the public news page.
-          </p>
-        </div>
-        <Link
-          href="/admin/news/new"
-          className="rounded-md bg-primary px-4 py-2 text-sm font-bold text-primary-foreground hover:bg-primary/90"
-        >
-          New article
-        </Link>
-      </div>
+      <PageHeader
+        title="News & articles"
+        description={`${rows.length} article(s). Published posts appear on the public news page.`}
+        actions={
+          <ButtonLink href="/admin/news/new" size="sm">
+            New article
+          </ButtonLink>
+        }
+      />
 
-      <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
-        <Link
-          href="/admin/news"
-          className={cn("rounded-full border px-4 py-1.5 text-sm font-semibold", !status ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-primary")}
-        >
-          All ({counts.reduce((a, b) => a + Number(b.c), 0)})
-        </Link>
-        {["draft", "scheduled", "published", "archived"].map((s) => {
-          const c = counts.find((x) => x.status === s);
-          return (
-            <Link
-              key={s}
-              href={`/admin/news?status=${s}`}
-              className={cn("rounded-full border px-4 py-1.5 text-sm font-semibold capitalize", status === s ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-primary")}
-            >
-              {s} ({c ? Number(c.c) : 0})
-            </Link>
-          );
-        })}
-      </nav>
+      <FilterTabs basePath="/admin/news" tabs={tabs} active={status} />
 
-      <div className="overflow-x-auto rounded-lg border border-border bg-card">
-        <table className="w-full text-sm">
-          <thead className="border-b border-border bg-muted/50">
-            <tr>
-              <th className="px-4 py-3 text-left font-semibold">Title</th>
-              <th className="px-4 py-3 text-left font-semibold">Category</th>
-              <th className="px-4 py-3 text-left font-semibold">Author</th>
-              <th className="px-4 py-3 text-left font-semibold">Published</th>
-              <th className="px-4 py-3 text-left font-semibold">Status</th>
-              <th className="px-4 py-3" />
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 && (
-              <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">No articles yet.</td></tr>
-            )}
-            {rows.map(({ post, category }) => (
-              <tr key={post.id} className="border-b border-border last:border-0 hover:bg-muted/30">
-                <td className="px-4 py-3">
-                  <span className="font-semibold">{post.title}</span>
-                  {post.isFeatured && <span className="ml-2 rounded bg-accent/20 px-1.5 py-0.5 text-[10px] font-bold uppercase text-accent-foreground">Featured</span>}
-                  <span className="block font-mono text-xs text-muted-foreground">{post.slug}</span>
-                </td>
-                <td className="px-4 py-3 text-muted-foreground">{category?.name ?? "—"}</td>
-                <td className="px-4 py-3 text-muted-foreground">{post.authorName ?? "—"}</td>
-                <td className="px-4 py-3 text-muted-foreground">{post.publishedAt ? formatDate(post.publishedAt) : "—"}</td>
-                <td className="px-4 py-3">
-                  <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold capitalize", STATUS_STYLES[post.status] ?? "bg-muted")}>
-                    {post.status}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-right">
-                  <Link href={`/admin/news/${post.id}`} className="text-sm font-semibold text-primary hover:underline">Edit</Link>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        minWidth="52rem"
+        isEmpty={rows.length === 0}
+        emptyColSpan={6}
+        empty={
+          <EmptyState
+            icon={Newspaper}
+            title="No articles yet"
+            description="Publish news and stories to keep the public site current."
+            action={
+              <ButtonLink href="/admin/news/new" size="sm">
+                New article
+              </ButtonLink>
+            }
+          />
+        }
+        head={
+          <>
+            <Th>Title</Th>
+            <Th>Category</Th>
+            <Th>Author</Th>
+            <Th>Published</Th>
+            <Th>Status</Th>
+            <Th className="text-right">Actions</Th>
+          </>
+        }
+      >
+        {rows.map(({ post, category }) => (
+          <Tr key={post.id}>
+            <Td>
+              <span className="font-semibold text-foreground">{post.title}</span>
+              {post.isFeatured && (
+                <span className="ml-2 rounded-md bg-accent/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#0077a8]">
+                  Featured
+                </span>
+              )}
+              <span className="block font-mono text-[11px] text-muted-foreground">{post.slug}</span>
+            </Td>
+            <Td className="text-muted-foreground">{category?.name ?? "—"}</Td>
+            <Td className="text-muted-foreground">{post.authorName ?? "—"}</Td>
+            <Td className="text-muted-foreground">{post.publishedAt ? formatDate(post.publishedAt) : "—"}</Td>
+            <Td>
+              <StatusBadge status={post.status} />
+            </Td>
+            <Td className="text-right">
+              <Link
+                href={`/admin/news/${post.id}`}
+                className="text-[13px] font-semibold text-primary hover:underline"
+              >
+                Edit
+              </Link>
+            </Td>
+          </Tr>
+        ))}
+      </DataTable>
     </div>
   );
 }

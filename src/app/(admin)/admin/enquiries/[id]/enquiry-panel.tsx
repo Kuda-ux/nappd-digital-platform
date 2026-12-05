@@ -50,7 +50,7 @@ export function EnquiryPanel({ enquiryId, status }: { enquiryId: string; status:
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-border bg-card p-5">
+      <div className="rounded-xl border border-border/70 bg-card shadow-[0_1px_2px_rgba(16,43,70,0.05)] p-5">
         <h3 className="font-heading font-bold">Update status</h3>
         <div className="mt-3 grid gap-2">
           {(NEXT[status] ?? []).map((a) => (
@@ -71,7 +71,7 @@ export function EnquiryPanel({ enquiryId, status }: { enquiryId: string; status:
         </div>
       </div>
 
-      <div className="rounded-lg border border-border bg-card p-5">
+      <div className="rounded-xl border border-border/70 bg-card shadow-[0_1px_2px_rgba(16,43,70,0.05)] p-5">
         <h3 className="font-heading font-bold">Add internal note</h3>
         <div className="mt-3">
           <Field label="Note" htmlFor="enquiry-note">

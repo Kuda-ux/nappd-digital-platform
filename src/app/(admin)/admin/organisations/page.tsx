@@ -1,17 +1,19 @@
+import { Building2 } from "lucide-react";
 import { getDb } from "@/db";
 import { memberOrganisations, provinces, districts, organisationRepresentatives } from "@/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
-import { formatDate, cn } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
+import {
+  PageHeader,
+  DataTable,
+  Th,
+  Td,
+  Tr,
+  StatusBadge,
+  EmptyState,
+} from "@/components/admin/ui";
 
 export const dynamic = "force-dynamic";
-
-const STATUS_STYLES: Record<string, string> = {
-  active: "bg-success/10 text-success",
-  pending: "bg-warning/10 text-warning",
-  lapsed: "bg-muted text-muted-foreground",
-  suspended: "bg-destructive/10 text-destructive",
-  withdrawn: "bg-muted text-muted-foreground",
-};
 
 export default async function OrganisationsPage() {
   const db = getDb();
@@ -34,62 +36,71 @@ export default async function OrganisationsPage() {
     .from(memberOrganisations)
     .groupBy(memberOrganisations.status);
 
+  const countFor = (s: string) => Number(counts.find((x) => x.status === s)?.c ?? 0);
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-heading text-3xl font-bold">Member organisations</h1>
-        <p className="mt-1 text-muted-foreground">
-          {counts.reduce((a, b) => a + Number(b.c), 0)} organisation(s). Created automatically when an organisation membership application is approved.
-        </p>
-      </div>
+      <PageHeader
+        title="Member organisations"
+        description={`${counts.reduce((a, b) => a + Number(b.c), 0)} organisation(s). Created automatically when an organisation membership application is approved.`}
+      />
 
-      <dl className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {["active", "pending", "lapsed", "suspended", "withdrawn"].map((s) => (
-          <div key={s} className="rounded-lg border border-border bg-card p-4 text-center">
-            <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground capitalize">{s}</dt>
-            <dd className="mt-1 font-heading text-2xl font-bold">{Number(counts.find((c) => c.status === s)?.c ?? 0)}</dd>
+          <div
+            key={s}
+            className="rounded-xl border border-border/70 bg-card px-4 py-3.5 text-center shadow-[0_1px_2px_rgba(16,43,70,0.05)]"
+          >
+            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+              {s}
+            </p>
+            <p className="mt-1 font-heading text-2xl font-bold text-foreground">{countFor(s)}</p>
           </div>
         ))}
-      </dl>
-
-      <div className="overflow-x-auto rounded-lg border border-border bg-card">
-        <table className="w-full text-sm">
-          <thead className="border-b border-border bg-muted/50">
-            <tr>
-              <th className="px-4 py-3 text-left font-semibold">Organisation</th>
-              <th className="px-4 py-3 text-left font-semibold">Type</th>
-              <th className="px-4 py-3 text-left font-semibold">Location</th>
-              <th className="px-4 py-3 text-left font-semibold">Contact</th>
-              <th className="px-4 py-3 text-left font-semibold">Reps</th>
-              <th className="px-4 py-3 text-left font-semibold">Joined</th>
-              <th className="px-4 py-3 text-left font-semibold">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 && (
-              <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">No organisations yet.</td></tr>
-            )}
-            {rows.map(({ org, province, district, reps }) => (
-              <tr key={org.id} className="border-b border-border last:border-0 hover:bg-muted/30">
-                <td className="px-4 py-3">
-                  <span className="font-semibold">{org.name}</span>
-                  {org.shortName && <span className="block text-xs text-muted-foreground">{org.shortName}</span>}
-                </td>
-                <td className="px-4 py-3 text-muted-foreground capitalize">{org.organisationType ?? "—"}</td>
-                <td className="px-4 py-3 text-muted-foreground">{[district?.name, province?.name].filter(Boolean).join(", ") || "—"}</td>
-                <td className="px-4 py-3 text-muted-foreground">{org.email ?? org.phone ?? "—"}</td>
-                <td className="px-4 py-3">{Number(reps)}</td>
-                <td className="px-4 py-3 text-muted-foreground">{org.joinedAt ? formatDate(org.joinedAt) : "—"}</td>
-                <td className="px-4 py-3">
-                  <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold capitalize", STATUS_STYLES[org.status] ?? "bg-muted")}>
-                    {org.status}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
       </div>
+
+      <DataTable
+        minWidth="56rem"
+        isEmpty={rows.length === 0}
+        emptyColSpan={7}
+        empty={
+          <EmptyState
+            icon={Building2}
+            title="No organisations yet"
+            description="Organisations appear here once their membership applications are approved."
+          />
+        }
+        head={
+          <>
+            <Th>Organisation</Th>
+            <Th>Type</Th>
+            <Th>Location</Th>
+            <Th>Contact</Th>
+            <Th>Reps</Th>
+            <Th>Joined</Th>
+            <Th>Status</Th>
+          </>
+        }
+      >
+        {rows.map(({ org, province, district, reps }) => (
+          <Tr key={org.id}>
+            <Td>
+              <span className="font-semibold text-foreground">{org.name}</span>
+              {org.shortName && <span className="block text-xs text-muted-foreground">{org.shortName}</span>}
+            </Td>
+            <Td className="capitalize text-muted-foreground">{org.organisationType ?? "—"}</Td>
+            <Td className="text-muted-foreground">
+              {[district?.name, province?.name].filter(Boolean).join(", ") || "—"}
+            </Td>
+            <Td className="text-muted-foreground">{org.email ?? org.phone ?? "—"}</Td>
+            <Td>{Number(reps)}</Td>
+            <Td className="text-muted-foreground">{org.joinedAt ? formatDate(org.joinedAt) : "—"}</Td>
+            <Td>
+              <StatusBadge status={org.status} />
+            </Td>
+          </Tr>
+        ))}
+      </DataTable>
     </div>
   );
 }

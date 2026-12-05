@@ -31,7 +31,7 @@ export function PostForm({
     <form onSubmit={onSubmit} className="space-y-6">
       {post && <input type="hidden" name="id" value={post.id} />}
 
-      <section className="rounded-lg border border-border bg-card p-6">
+      <section className="rounded-xl border border-border/70 bg-card shadow-[0_1px_2px_rgba(16,43,70,0.05)] p-6">
         <h2 className="font-heading text-lg font-bold">Article</h2>
         <div className="mt-4 grid gap-4">
           <Field label="Title" htmlFor="title" required>
@@ -49,7 +49,7 @@ export function PostForm({
         </div>
       </section>
 
-      <section className="rounded-lg border border-border bg-card p-6">
+      <section className="rounded-xl border border-border/70 bg-card shadow-[0_1px_2px_rgba(16,43,70,0.05)] p-6">
         <h2 className="font-heading text-lg font-bold">Publishing</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <Field label="Category" htmlFor="categoryId">
@@ -76,7 +76,7 @@ export function PostForm({
         </div>
       </section>
 
-      <section className="rounded-lg border border-border bg-card p-6">
+      <section className="rounded-xl border border-border/70 bg-card shadow-[0_1px_2px_rgba(16,43,70,0.05)] p-6">
         <h2 className="font-heading text-lg font-bold">SEO</h2>
         <div className="mt-4 grid gap-4">
           <Field label="SEO title" htmlFor="seoTitle">

@@ -1,24 +1,21 @@
 import Link from "next/link";
+import { BookOpen } from "lucide-react";
 import { getDb } from "@/db";
 import { resources, resourceCategories } from "@/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
-import { cn } from "@/lib/utils";
+import { ButtonLink } from "@/components/ui/button";
+import {
+  PageHeader,
+  FilterTabs,
+  DataTable,
+  Th,
+  Td,
+  Tr,
+  StatusBadge,
+  EmptyState,
+} from "@/components/admin/ui";
 
 export const dynamic = "force-dynamic";
-
-const STATUS_STYLES: Record<string, string> = {
-  draft: "bg-muted text-muted-foreground",
-  scheduled: "bg-info/10 text-info",
-  published: "bg-success/10 text-success",
-  archived: "bg-muted text-muted-foreground",
-};
-
-const ACCESS_STYLES: Record<string, string> = {
-  public: "bg-success/10 text-success",
-  members: "bg-info/10 text-info",
-  staff: "bg-warning/10 text-warning",
-  restricted: "bg-destructive/10 text-destructive",
-};
 
 export default async function ResourcesPage({
   searchParams,
@@ -41,89 +38,96 @@ export default async function ResourcesPage({
     .from(resources)
     .groupBy(resources.status);
 
+  const countFor = (s: string) => Number(counts.find((x) => x.status === s)?.c ?? 0);
+
+  const tabs = [
+    { value: "", label: "All", count: counts.reduce((a, b) => a + Number(b.c), 0) },
+    { value: "draft", label: "Draft", count: countFor("draft") },
+    { value: "scheduled", label: "Scheduled", count: countFor("scheduled") },
+    { value: "published", label: "Published", count: countFor("published") },
+    { value: "archived", label: "Archived", count: countFor("archived") },
+  ];
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-heading text-3xl font-bold">Resource library</h1>
-          <p className="mt-1 text-muted-foreground">
-            {rows.length} resource(s). Access level controls who can view each item.
-          </p>
-        </div>
-        <Link
-          href="/admin/resources/new"
-          className="rounded-md bg-primary px-4 py-2 text-sm font-bold text-primary-foreground hover:bg-primary/90"
-        >
-          New resource
-        </Link>
-      </div>
+      <PageHeader
+        title="Resource library"
+        description={`${rows.length} resource(s). Access level controls who can view each item.`}
+        actions={
+          <ButtonLink href="/admin/resources/new" size="sm">
+            New resource
+          </ButtonLink>
+        }
+      />
 
-      <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
-        <Link
-          href="/admin/resources"
-          className={cn("rounded-full border px-4 py-1.5 text-sm font-semibold", !status ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-primary")}
-        >
-          All ({counts.reduce((a, b) => a + Number(b.c), 0)})
-        </Link>
-        {["draft", "scheduled", "published", "archived"].map((s) => {
-          const c = counts.find((x) => x.status === s);
-          return (
-            <Link
-              key={s}
-              href={`/admin/resources?status=${s}`}
-              className={cn("rounded-full border px-4 py-1.5 text-sm font-semibold capitalize", status === s ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-primary")}
-            >
-              {s} ({c ? Number(c.c) : 0})
-            </Link>
-          );
-        })}
-      </nav>
+      <FilterTabs basePath="/admin/resources" tabs={tabs} active={status} />
 
-      <div className="overflow-x-auto rounded-lg border border-border bg-card">
-        <table className="w-full text-sm">
-          <thead className="border-b border-border bg-muted/50">
-            <tr>
-              <th className="px-4 py-3 text-left font-semibold">Resource</th>
-              <th className="px-4 py-3 text-left font-semibold">Category</th>
-              <th className="px-4 py-3 text-left font-semibold">Format</th>
-              <th className="px-4 py-3 text-left font-semibold">Access</th>
-              <th className="px-4 py-3 text-left font-semibold">Downloads</th>
-              <th className="px-4 py-3 text-left font-semibold">Status</th>
-              <th className="px-4 py-3" />
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 && (
-              <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">No resources yet.</td></tr>
-            )}
-            {rows.map(({ resource, category }) => (
-              <tr key={resource.id} className="border-b border-border last:border-0 hover:bg-muted/30">
-                <td className="px-4 py-3">
-                  <span className="font-semibold">{resource.title}</span>
-                  {resource.featured && <span className="ml-2 rounded bg-accent/20 px-1.5 py-0.5 text-[10px] font-bold uppercase text-accent-foreground">Featured</span>}
-                  <span className="block text-xs text-muted-foreground">{resource.publisher ?? resource.author ?? ""}</span>
-                </td>
-                <td className="px-4 py-3 text-muted-foreground">{category?.name ?? "—"}</td>
-                <td className="px-4 py-3 text-muted-foreground uppercase">{resource.format}</td>
-                <td className="px-4 py-3">
-                  <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold capitalize", ACCESS_STYLES[resource.accessLevel] ?? "bg-muted")}>
-                    {resource.accessLevel}
-                  </span>
-                </td>
-                <td className="px-4 py-3">{resource.downloadCount}</td>
-                <td className="px-4 py-3">
-                  <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold capitalize", STATUS_STYLES[resource.status] ?? "bg-muted")}>
-                    {resource.status}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-right">
-                  <Link href={`/admin/resources/${resource.id}`} className="text-sm font-semibold text-primary hover:underline">Edit</Link>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        minWidth="56rem"
+        isEmpty={rows.length === 0}
+        emptyColSpan={7}
+        empty={
+          <EmptyState
+            icon={BookOpen}
+            title="No resources yet"
+            description="Upload or link resources to build the member library."
+            action={
+              <ButtonLink href="/admin/resources/new" size="sm">
+                New resource
+              </ButtonLink>
+            }
+          />
+        }
+        head={
+          <>
+            <Th>Resource</Th>
+            <Th>Category</Th>
+            <Th>Format</Th>
+            <Th>Access</Th>
+            <Th>Downloads</Th>
+            <Th>Status</Th>
+            <Th className="text-right">Actions</Th>
+          </>
+        }
+      >
+        {rows.map(({ resource, category }) => (
+          <Tr key={resource.id}>
+            <Td>
+              <span className="font-semibold text-foreground">{resource.title}</span>
+              {resource.featured && (
+                <span className="ml-2 rounded-md bg-accent/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#0077a8]">
+                  Featured
+                </span>
+              )}
+              <span className="block text-xs text-muted-foreground">
+                {resource.publisher ?? resource.author ?? ""}
+              </span>
+            </Td>
+            <Td className="text-muted-foreground">{category?.name ?? "—"}</Td>
+            <Td className="uppercase text-muted-foreground">{resource.format}</Td>
+            <Td>
+              <StatusBadge status={resource.accessLevel} label={resource.accessLevel} tone={
+                resource.accessLevel === "public" ? "success"
+                : resource.accessLevel === "members" ? "info"
+                : resource.accessLevel === "staff" ? "warning"
+                : "destructive"
+              } />
+            </Td>
+            <Td className="font-semibold">{resource.downloadCount}</Td>
+            <Td>
+              <StatusBadge status={resource.status} />
+            </Td>
+            <Td className="text-right">
+              <Link
+                href={`/admin/resources/${resource.id}`}
+                className="text-[13px] font-semibold text-primary hover:underline"
+              >
+                Edit
+              </Link>
+            </Td>
+          </Tr>
+        ))}
+      </DataTable>
     </div>
   );
 }

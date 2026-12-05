@@ -48,7 +48,7 @@ export function ReviewPanel({ applicationId, status }: { applicationId: string; 
 
   if (isTerminal) {
     return (
-      <div className="rounded-lg border border-border bg-card p-5">
+      <div className="rounded-xl border border-border/70 bg-card shadow-[0_1px_2px_rgba(16,43,70,0.05)] p-5">
         <h3 className="font-heading font-bold">Review closed</h3>
         <p className="mt-1 text-sm text-muted-foreground">This application is {status}. No further decisions can be made.</p>
       </div>
@@ -56,7 +56,7 @@ export function ReviewPanel({ applicationId, status }: { applicationId: string; 
   }
 
   return (
-    <div className="rounded-lg border border-border bg-card p-5">
+    <div className="rounded-xl border border-border/70 bg-card shadow-[0_1px_2px_rgba(16,43,70,0.05)] p-5">
       <h3 className="font-heading text-lg font-bold">Review decision</h3>
       <div className="mt-4 grid gap-2">
         {ACTIONS.filter((a) => !(status === "under_review" && a.key === "start_review")).map((a) => (

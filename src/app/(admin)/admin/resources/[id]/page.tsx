@@ -2,9 +2,8 @@ import { getDb } from "@/db";
 import { resources, resourceCategories } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { ResourceForm } from "./resource-form";
+import { DetailHeader, StatusBadge } from "@/components/admin/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -27,15 +26,23 @@ export default async function ResourceFormPage({ params }: { params: Promise<{ i
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <Link href="/admin/resources" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All resources
-        </Link>
-        <h1 className="mt-3 font-heading text-3xl font-bold">{isNew ? "New resource" : resource!.title}</h1>
-        <p className="mt-1 text-muted-foreground">
-          {isNew ? "Add a document, link, or media item to the resource library." : `Slug: ${resource!.slug} · ${resource!.downloadCount} download(s)`}
-        </p>
-      </div>
+      <DetailHeader
+        back={{ href: "/admin/resources", label: "All resources" }}
+        title={isNew ? "New resource" : resource!.title}
+        badges={
+          resource ? (
+            <>
+              <StatusBadge status={resource.status} />
+              <StatusBadge status={resource.accessLevel} label={resource.accessLevel} />
+            </>
+          ) : undefined
+        }
+        description={
+          isNew
+            ? "Add a document, link, or media item to the resource library."
+            : `Slug: ${resource!.slug} · ${resource!.downloadCount} download(s)`
+        }
+      />
 
       <ResourceForm resource={resource} categoryOptions={categoryOptions} />
     </div>

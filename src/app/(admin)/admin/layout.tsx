@@ -1,8 +1,6 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser, hasPermission, type PermissionKey } from "@/server/permissions";
-import { Wordmark } from "@/components/public/site-header";
-import { SignOutButton } from "@/components/auth/sign-out-button";
+import { AdminShell, type AdminNavSection } from "@/components/admin/admin-shell";
 
 const NAV: { section: string; items: { href: string; label: string; perm?: PermissionKey }[] }[] = [
   { section: "Overview", items: [{ href: "/admin/dashboard", label: "Dashboard" }] },
@@ -40,39 +38,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       items: await Promise.all(s.items.map(async (i) => ({ ...i, allowed: !i.perm || (await hasPermission(user.id, i.perm)) }))),
     }))
   );
-  const sections = visible.filter((s) => s.items.some((i) => i.allowed));
+  const sections: AdminNavSection[] = visible
+    .filter((s) => s.items.some((i) => i.allowed))
+    .map((s) => ({ section: s.section, items: s.items.filter((i) => i.allowed) }));
 
   return (
-    <div className="flex min-h-screen bg-muted/30">
-      <aside className="hidden w-64 shrink-0 border-r border-border bg-card lg:block">
-        <div className="border-b border-border p-5"><Wordmark /></div>
-        <nav aria-label="Admin" className="p-3">
-          {sections.map((s) => (
-            <div key={s.section} className="mb-4">
-              <p className="px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{s.section}</p>
-              <ul className="space-y-0.5">
-                {s.items.filter((i) => i.allowed).map((i) => (
-                  <li key={i.href}>
-                    <Link href={i.href} className="block rounded-md px-3 py-2 text-sm font-semibold text-foreground/80 hover:bg-muted hover:text-foreground">
-                      {i.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </nav>
-      </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center justify-between border-b border-border bg-card px-4 sm:px-6">
-          <p className="text-sm font-semibold text-muted-foreground">NAPPD Admin Portal</p>
-          <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-muted-foreground sm:block">{user.email}</span>
-            <SignOutButton redirectTo="/" />
-          </div>
-        </header>
-        <main className="flex-1 p-4 sm:p-6">{children}</main>
-      </div>
-    </div>
+    <AdminShell user={{ name: user.name, email: user.email }} sections={sections}>
+      {children}
+    </AdminShell>
   );
 }

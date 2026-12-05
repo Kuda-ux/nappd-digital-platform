@@ -16,6 +16,7 @@ import {
 } from "@/db/schema";
 import { eq, sql, and, gt, desc } from "drizzle-orm";
 import { formatCurrency, formatDate } from "@/lib/utils";
+import { PageHeader, Card, CardHeader, StatusBadge } from "@/components/admin/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -110,62 +111,72 @@ export default async function ReportsPage() {
     },
   ];
 
-  return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="font-heading text-3xl font-bold">Reports</h1>
-        <p className="mt-1 text-muted-foreground">Live aggregates from the platform database. Generated {formatDate(now)}.</p>
-      </div>
+  const maxProvince = Math.max(1, ...membersByProvince.map((p) => Number(p.c)));
 
-      <div className="grid gap-6 lg:grid-cols-2">
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Reports"
+        description={`Live aggregates from the platform database. Generated ${formatDate(now)}.`}
+      />
+
+      <div className="grid gap-5 lg:grid-cols-2">
         {sections.map((s) => (
-          <section key={s.title} className="rounded-lg border border-border bg-card p-6">
-            <h2 className="font-heading text-lg font-bold">{s.title}</h2>
-            <dl className="mt-4 space-y-2">
+          <Card key={s.title}>
+            <CardHeader title={s.title} />
+            <dl className="divide-y divide-border/50 px-5">
               {s.rows.map(([label, value]) => (
-                <div key={label} className="flex items-center justify-between border-b border-border/60 pb-2 text-sm last:border-0">
+                <div key={label} className="flex items-center justify-between py-2.5 text-sm">
                   <dt className="text-muted-foreground">{label}</dt>
-                  <dd className="font-bold">{value}</dd>
+                  <dd className="font-bold text-foreground">{value}</dd>
                 </div>
               ))}
             </dl>
-          </section>
+          </Card>
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-lg border border-border bg-card p-6">
-          <h2 className="font-heading text-lg font-bold">Active members by province</h2>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Card>
+          <CardHeader title="Active members by province" />
           {membersByProvince.length === 0 ? (
-            <p className="mt-4 text-sm text-muted-foreground">No province data yet.</p>
+            <p className="px-5 py-8 text-center text-sm text-muted-foreground">No province data yet.</p>
           ) : (
-            <ul className="mt-4 space-y-2">
+            <ul className="space-y-3 px-5 py-4">
               {membersByProvince.map((p) => (
-                <li key={p.name} className="flex items-center justify-between text-sm">
-                  <span>{p.name}</span>
-                  <span className="font-bold">{Number(p.c)}</span>
+                <li key={p.name}>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="font-medium">{p.name}</span>
+                    <span className="font-bold">{Number(p.c)}</span>
+                  </div>
+                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="h-full rounded-full bg-primary"
+                      style={{ width: `${(Number(p.c) / maxProvince) * 100}%` }}
+                    />
+                  </div>
                 </li>
               ))}
             </ul>
           )}
-        </section>
+        </Card>
 
-        <section className="rounded-lg border border-border bg-card p-6">
-          <h2 className="font-heading text-lg font-bold">Recent applications</h2>
+        <Card>
+          <CardHeader title="Recent applications" />
           {recentApps.length === 0 ? (
-            <p className="mt-4 text-sm text-muted-foreground">No applications yet.</p>
+            <p className="px-5 py-8 text-center text-sm text-muted-foreground">No applications yet.</p>
           ) : (
-            <ul className="mt-4 space-y-2">
+            <ul className="divide-y divide-border/50">
               {recentApps.map((a) => (
-                <li key={a.reference} className="flex items-center justify-between text-sm">
-                  <span className="font-mono text-xs">{a.reference}</span>
+                <li key={a.reference} className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm">
+                  <span className="font-mono text-xs font-bold">{a.reference}</span>
                   <span className="text-muted-foreground">{formatDate(a.createdAt)}</span>
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-bold capitalize">{a.status.replace("_", " ")}</span>
+                  <StatusBadge status={a.status} />
                 </li>
               ))}
             </ul>
           )}
-        </section>
+        </Card>
       </div>
     </div>
   );

@@ -1,11 +1,14 @@
 import { getDb } from "@/db";
 import { programmes, thematicAreas, projects, provinces, districts } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
-import { cn } from "@/lib/utils";
 import { notFound } from "next/navigation";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { ProgrammeForm } from "./programme-form";
+import {
+  DetailHeader,
+  Card,
+  CardHeader,
+  StatusBadge,
+} from "@/components/admin/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -32,15 +35,19 @@ export default async function ProgrammeFormPage({ params }: { params: Promise<{ 
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <div>
-        <Link href="/admin/programmes" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All programmes
-        </Link>
-        <h1 className="mt-3 font-heading text-3xl font-bold">{isNew ? "New programme" : programme!.name}</h1>
-        <p className="mt-1 text-muted-foreground">
-          {isNew ? "Define a programme and its publication status." : `Slug: ${programme!.slug}`}
-        </p>
-      </div>
+      <DetailHeader
+        back={{ href: "/admin/programmes", label: "All programmes" }}
+        title={isNew ? "New programme" : programme!.name}
+        badges={
+          programme ? (
+            <>
+              <StatusBadge status={programme.status} />
+              <StatusBadge status={programme.publicationStatus} label={`pub: ${programme.publicationStatus}`} />
+            </>
+          ) : undefined
+        }
+        description={isNew ? "Define a programme and its publication status." : `Slug: ${programme!.slug}`}
+      />
 
       <ProgrammeForm
         programme={programme}
@@ -50,21 +57,25 @@ export default async function ProgrammeFormPage({ params }: { params: Promise<{ 
       />
 
       {!isNew && (
-        <section className="rounded-lg border border-border bg-card p-6">
-          <h2 className="font-heading text-xl font-bold">Projects ({projectRows.length})</h2>
-          <p className="mt-1 text-xs text-muted-foreground">Projects are managed under MEL — shown here for reference.</p>
-          <ul className="mt-4 space-y-2">
-            {projectRows.length === 0 && <li className="text-sm text-muted-foreground">No projects linked to this programme.</li>}
+        <Card>
+          <CardHeader
+            title={`Projects (${projectRows.length})`}
+            description="Projects are managed under MEL — shown here for reference."
+          />
+          <ul className="divide-y divide-border/50 px-5">
+            {projectRows.length === 0 && (
+              <li className="py-6 text-center text-sm text-muted-foreground">
+                No projects linked to this programme.
+              </li>
+            )}
             {projectRows.map((p) => (
-              <li key={p.id} className="flex items-center justify-between rounded-md border border-border px-4 py-3 text-sm">
+              <li key={p.id} className="flex items-center justify-between py-3 text-sm">
                 <span className="font-semibold">{p.name}</span>
-                <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold capitalize", p.status === "active" ? "bg-success/10 text-success" : "bg-muted text-muted-foreground")}>
-                  {p.status}
-                </span>
+                <StatusBadge status={p.status} />
               </li>
             ))}
           </ul>
-        </section>
+        </Card>
       )}
     </div>
   );
