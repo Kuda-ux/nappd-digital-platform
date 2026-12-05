@@ -33,19 +33,19 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 const AREA_IMAGES = [
-  "/images/advocacy.svg",
-  "/images/workshop.svg",
-  "/images/community.svg",
-  "/images/hero-community.svg",
+  "/images/photos/advocacy.jpg",
+  "/images/photos/workshop.jpg",
+  "/images/photos/community-village.jpg",
+  "/images/photos/hero-community.jpg",
 ];
 
 const GALLERY = [
-  { src: "/images/hero-community.svg", alt: "Community discussion circle illustration", caption: "Community engagement" },
-  { src: "/images/workshop.svg", alt: "Workshop facilitation illustration", caption: "Capacity building" },
-  { src: "/images/advocacy.svg", alt: "Policy advocacy illustration", caption: "Rights advocacy" },
-  { src: "/images/community.svg", alt: "Community participation illustration", caption: "Participation" },
-  { src: "/images/programme-default.svg", alt: "NAPPD programme artwork", caption: "Programmes" },
-  { src: "/images/hero-community.svg", alt: "Connected community network illustration", caption: "Inclusion" },
+  { src: "/images/photos/support-group.jpg", alt: "Support group seated in a circle in open discussion", caption: "Community forums" },
+  { src: "/images/photos/workshop.jpg", alt: "Participants collaborating in an educational workshop", caption: "Capacity building" },
+  { src: "/images/photos/advocacy.jpg", alt: "Community engagement meeting in Kaduna, Nigeria", caption: "Rights advocacy" },
+  { src: "/images/photos/gallery-nairobi.jpg", alt: "Young adults conversing on a hilltop in Nairobi", caption: "Participation" },
+  { src: "/images/photos/gallery-wheelchair.jpg", alt: "Woman in a wheelchair tending her garden outdoors", caption: "Independent living" },
+  { src: "/images/photos/gallery-social.jpg", alt: "Men socializing outdoors in Nigeria", caption: "Community life" },
 ];
 
 export default async function HomePage() {
@@ -95,8 +95,8 @@ export default async function HomePage() {
             <figure>
               <div className="relative aspect-[4/3] overflow-hidden rounded-sm shadow-xl">
                 <Image
-                  src="/images/hero-community.svg"
-                  alt="Editorial illustration of a community discussion circle representing NAPPD's participatory approach"
+                  src="/images/photos/hero-community.jpg"
+                  alt="African community members gathered together in vibrant traditional clothing"
                   fill
                   priority
                   className="object-cover"
@@ -104,7 +104,7 @@ export default async function HomePage() {
                 />
               </div>
               <figcaption className="mt-3 text-xs text-muted-foreground">
-                Community-centred approach — illustrative artwork pending approved photography.
+                Community-centred approach — photography via Pexels.
               </figcaption>
             </figure>
           </div>
@@ -117,15 +117,15 @@ export default async function HomePage() {
           <figure className="lg:sticky lg:top-28">
             <div className="relative aspect-[4/5] overflow-hidden rounded-sm">
               <Image
-                src="/images/community.svg"
-                alt="Illustration of community members participating together"
+                src="/images/photos/community-village.jpg"
+                alt="Children and adults gathered outside a traditional home in a rural African village"
                 fill
                 className="object-cover"
                 sizes="(max-width: 1024px) 100vw, 40vw"
               />
             </div>
             <figcaption className="mt-3 text-xs text-muted-foreground">
-              Meaningful participation — illustrative artwork.
+              Meaningful participation — photography via Pexels.
             </figcaption>
           </figure>
         </div>
@@ -213,7 +213,7 @@ export default async function HomePage() {
                 <div className="relative aspect-[16/9] overflow-hidden rounded-sm sm:col-span-5">
                   <Image
                     src={AREA_IMAGES[i % AREA_IMAGES.length]}
-                    alt={`Illustration representing ${area.name}`}
+                    alt={`Photography representing ${area.name}`}
                     fill
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                     sizes="(max-width: 640px) 100vw, 40vw"
@@ -249,7 +249,7 @@ export default async function HomePage() {
                   <Link href={`/programmes/${p.slug}`} className="relative block aspect-[4/3] overflow-hidden rounded-sm">
                     <Image
                       src={AREA_IMAGES[(i + 1) % AREA_IMAGES.length]}
-                      alt={`Illustration for ${p.name}`}
+                      alt={`Photography for ${p.name}`}
                       fill
                       className="object-cover transition-transform duration-700 group-hover:scale-105"
                       sizes="(max-width: 1024px) 100vw, 33vw"
@@ -286,8 +286,8 @@ export default async function HomePage() {
       <section className="relative overflow-hidden">
         <div className="relative aspect-[21/9] min-h-72 w-full sm:aspect-[3/1]">
           <Image
-            src="/images/advocacy.svg"
-            alt="Illustration of rights advocacy and policy dialogue"
+            src="/images/photos/advocacy.jpg"
+            alt="Community engagement meeting — participants gathered for dialogue and advocacy"
             fill
             className="object-cover"
             sizes="100vw"
@@ -344,7 +344,7 @@ export default async function HomePage() {
               <article className="lg:col-span-7">
                 <Link href={`/news/${featuredPost.post.slug}`} className="group block">
                   <div className="relative aspect-[16/10] overflow-hidden rounded-sm bg-muted">
-                    <Image src="/images/programme-default.svg" alt="" fill className="object-cover" sizes="(max-width: 1024px) 100vw, 58vw" />
+                    <Image src="/images/photos/programme-workshop.jpg" alt="" fill className="object-cover" sizes="(max-width: 1024px) 100vw, 58vw" />
                   </div>
                   <p className="mt-5 text-sm font-semibold text-secondary">
                     {featuredPost.category?.name ?? "News"} · {formatDate(featuredPost.post.publishedAt)}
@@ -418,7 +418,7 @@ export default async function HomePage() {
             <h2 className="mt-3 font-heading text-4xl font-bold tracking-tight text-navy sm:text-5xl">Gallery</h2>
             <p className="mt-4 text-muted-foreground">
               Moments from NAPPD&apos;s work — community forums, workshops, campaigns
-              and gatherings. Full gallery coming soon with approved photography.
+              and gatherings. Photography via Pexels.
             </p>
           </div>
           <ButtonLink href="/contact" variant="outline">

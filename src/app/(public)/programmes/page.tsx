@@ -75,7 +75,7 @@ export default async function ProgrammesPage({
               return (
                 <li key={p.id} className="group flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-shadow hover:shadow-lg">
                   <div className="relative aspect-[16/10] overflow-hidden bg-muted">
-                    <Image src="/images/programme-default.svg" alt="" fill className="object-cover" sizes="33vw" />
+                    <Image src="/images/photos/programme-workshop.jpg" alt="" fill className="object-cover" sizes="33vw" />
                   </div>
                   <div className="flex flex-1 flex-col p-6">
                     <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide">
