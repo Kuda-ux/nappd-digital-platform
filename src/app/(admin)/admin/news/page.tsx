@@ -15,6 +15,8 @@ import {
   StatusBadge,
   EmptyState,
 } from "@/components/admin/ui";
+import { DeleteButton } from "@/components/admin/delete-button";
+import { deletePost } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -108,12 +110,15 @@ export default async function NewsPage({
               <StatusBadge status={post.status} />
             </Td>
             <Td className="text-right">
-              <Link
-                href={`/admin/news/${post.id}`}
-                className="text-[13px] font-semibold text-primary hover:underline"
-              >
-                Edit
-              </Link>
+              <span className="inline-flex items-center justify-end gap-2">
+                <Link
+                  href={`/admin/news/${post.id}`}
+                  className="text-[13px] font-semibold text-primary hover:underline"
+                >
+                  Edit
+                </Link>
+                <DeleteButton action={deletePost} id={post.id} label="article" />
+              </span>
             </Td>
           </Tr>
         ))}

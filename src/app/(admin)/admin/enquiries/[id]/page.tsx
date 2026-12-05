@@ -4,6 +4,7 @@ import { enquiries, enquiryNotes, user } from "@/db/schema";
 import { eq, asc } from "drizzle-orm";
 import { formatDateTime } from "@/lib/utils";
 import { EnquiryPanel } from "./enquiry-panel";
+import { EnquiryEdit } from "./enquiry-edit";
 import { DetailHeader, Card, CardHeader, StatusBadge } from "@/components/admin/ui";
 
 export const dynamic = "force-dynamic";
@@ -69,6 +70,18 @@ export default async function EnquiryDetailPage({ params }: { params: Promise<{ 
 
         <aside className="space-y-4">
           <EnquiryPanel enquiryId={enquiry.id} status={enquiry.status} />
+          <EnquiryEdit
+            enquiry={{
+              id: enquiry.id,
+              name: enquiry.name,
+              email: enquiry.email,
+              phone: enquiry.phone,
+              preferredContact: enquiry.preferredContact,
+              subject: enquiry.subject,
+              category: enquiry.category,
+              message: enquiry.message,
+            }}
+          />
         </aside>
       </div>
 

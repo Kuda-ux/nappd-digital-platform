@@ -135,6 +135,14 @@ export const auditActionEnum = pgEnum("audit_action", [
   "settings.updated",
   "enquiry.assigned",
   "enquiry.resolved",
+  "enquiry.updated",
+  "enquiry.deleted",
+  "application.updated",
+  "application.deleted",
+  "member.updated",
+  "member.deleted",
+  "organisation.updated",
+  "record.deleted",
 ]);
 
 export const auditLogs = pgTable(

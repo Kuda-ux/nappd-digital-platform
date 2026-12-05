@@ -101,3 +101,22 @@ export async function saveProgramme(formData: FormData) {
   revalidatePath("/programmes");
   redirect("/admin/programmes");
 }
+
+export async function deleteProgramme(id: string) {
+  if (!z.string().uuid().safeParse(id).success) return { ok: false as const, error: "Invalid programme." };
+  const actor = await requirePermission("programmes.manage").catch(() => null);
+  if (!actor) return { ok: false as const, error: "You do not have permission to delete programmes." };
+  const db = getDb();
+  const deleted = await db.delete(programmes).where(eq(programmes.id, id)).returning({ id: programmes.id });
+  if (!deleted.length) return { ok: false as const, error: "Programme not found." };
+  await logAudit({
+    actorUserId: actor.id,
+    actorEmail: actor.email,
+    action: "record.deleted",
+    resourceType: "programme",
+    resourceId: id,
+  });
+  revalidatePath("/admin/programmes");
+  revalidatePath("/programmes");
+  return { ok: true as const };
+}

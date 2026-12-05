@@ -1,4 +1,5 @@
 import { Users } from "lucide-react";
+import Link from "next/link";
 import { getDb } from "@/db";
 import {
   members,
@@ -106,11 +107,14 @@ export default async function MembersPage({
           <Tr key={member.id}>
             <Td className="font-mono text-xs font-bold">{member.memberNumber}</Td>
             <Td>
-              <span className="font-semibold text-foreground">
+              <Link
+                href={`/admin/membership/${member.id}`}
+                className="font-semibold text-foreground hover:text-primary"
+              >
                 {member.organisationId
                   ? org?.name ?? "—"
                   : `${member.firstName ?? ""} ${member.lastName ?? ""}`.trim() || member.email}
-              </span>
+              </Link>
               <span className="block text-xs text-muted-foreground">{member.email}</span>
             </Td>
             <Td className="text-muted-foreground">{category?.name ?? "—"}</Td>

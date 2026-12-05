@@ -87,3 +87,22 @@ export async function savePost(formData: FormData) {
   revalidatePath("/news");
   redirect("/admin/news");
 }
+
+export async function deletePost(id: string) {
+  if (!z.string().uuid().safeParse(id).success) return { ok: false as const, error: "Invalid article." };
+  const actor = await requirePermission("content.edit").catch(() => null);
+  if (!actor) return { ok: false as const, error: "You do not have permission to delete articles." };
+  const db = getDb();
+  const deleted = await db.delete(posts).where(eq(posts.id, id)).returning({ id: posts.id });
+  if (!deleted.length) return { ok: false as const, error: "Article not found." };
+  await logAudit({
+    actorUserId: actor.id,
+    actorEmail: actor.email,
+    action: "record.deleted",
+    resourceType: "post",
+    resourceId: id,
+  });
+  revalidatePath("/admin/news");
+  revalidatePath("/news");
+  return { ok: true as const };
+}

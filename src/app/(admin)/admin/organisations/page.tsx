@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Building2 } from "lucide-react";
 import { getDb } from "@/db";
 import { memberOrganisations, provinces, districts, organisationRepresentatives } from "@/db/schema";
@@ -85,7 +86,9 @@ export default async function OrganisationsPage() {
         {rows.map(({ org, province, district, reps }) => (
           <Tr key={org.id}>
             <Td>
-              <span className="font-semibold text-foreground">{org.name}</span>
+              <Link href={`/admin/organisations/${org.id}`} className="font-semibold text-foreground hover:text-primary">
+                {org.name}
+              </Link>
               {org.shortName && <span className="block text-xs text-muted-foreground">{org.shortName}</span>}
             </Td>
             <Td className="capitalize text-muted-foreground">{org.organisationType ?? "—"}</Td>

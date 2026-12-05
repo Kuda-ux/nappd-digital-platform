@@ -15,6 +15,8 @@ import {
   StatusBadge,
   EmptyState,
 } from "@/components/admin/ui";
+import { DeleteButton } from "@/components/admin/delete-button";
+import { deleteEvent } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -126,12 +128,15 @@ export default async function EventsPage({
               <StatusBadge status={event.status} />
             </Td>
             <Td className="text-right">
-              <Link
-                href={`/admin/events/${event.id}`}
-                className="text-[13px] font-semibold text-primary hover:underline"
-              >
-                Edit
-              </Link>
+              <span className="inline-flex items-center justify-end gap-2">
+                <Link
+                  href={`/admin/events/${event.id}`}
+                  className="text-[13px] font-semibold text-primary hover:underline"
+                >
+                  Edit
+                </Link>
+                <DeleteButton action={deleteEvent} id={event.id} label="event" />
+              </span>
             </Td>
           </Tr>
         ))}

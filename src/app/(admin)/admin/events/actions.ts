@@ -99,3 +99,22 @@ export async function saveEvent(formData: FormData) {
   revalidatePath("/events");
   redirect("/admin/events");
 }
+
+export async function deleteEvent(id: string) {
+  if (!z.string().uuid().safeParse(id).success) return { ok: false as const, error: "Invalid event." };
+  const actor = await requirePermission("events.manage").catch(() => null);
+  if (!actor) return { ok: false as const, error: "You do not have permission to delete events." };
+  const db = getDb();
+  const deleted = await db.delete(events).where(eq(events.id, id)).returning({ id: events.id });
+  if (!deleted.length) return { ok: false as const, error: "Event not found." };
+  await logAudit({
+    actorUserId: actor.id,
+    actorEmail: actor.email,
+    action: "record.deleted",
+    resourceType: "event",
+    resourceId: id,
+  });
+  revalidatePath("/admin/events");
+  revalidatePath("/events");
+  return { ok: true as const };
+}

@@ -97,3 +97,22 @@ export async function saveResource(formData: FormData) {
   revalidatePath("/resources");
   redirect("/admin/resources");
 }
+
+export async function deleteResource(id: string) {
+  if (!z.string().uuid().safeParse(id).success) return { ok: false as const, error: "Invalid resource." };
+  const actor = await requirePermission("resources.manage").catch(() => null);
+  if (!actor) return { ok: false as const, error: "You do not have permission to delete resources." };
+  const db = getDb();
+  const deleted = await db.delete(resources).where(eq(resources.id, id)).returning({ id: resources.id });
+  if (!deleted.length) return { ok: false as const, error: "Resource not found." };
+  await logAudit({
+    actorUserId: actor.id,
+    actorEmail: actor.email,
+    action: "record.deleted",
+    resourceType: "resource",
+    resourceId: id,
+  });
+  revalidatePath("/admin/resources");
+  revalidatePath("/resources");
+  return { ok: true as const };
+}

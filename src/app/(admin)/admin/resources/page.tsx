@@ -14,6 +14,8 @@ import {
   StatusBadge,
   EmptyState,
 } from "@/components/admin/ui";
+import { DeleteButton } from "@/components/admin/delete-button";
+import { deleteResource } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -118,12 +120,15 @@ export default async function ResourcesPage({
               <StatusBadge status={resource.status} />
             </Td>
             <Td className="text-right">
-              <Link
-                href={`/admin/resources/${resource.id}`}
-                className="text-[13px] font-semibold text-primary hover:underline"
-              >
-                Edit
-              </Link>
+              <span className="inline-flex items-center justify-end gap-2">
+                <Link
+                  href={`/admin/resources/${resource.id}`}
+                  className="text-[13px] font-semibold text-primary hover:underline"
+                >
+                  Edit
+                </Link>
+                <DeleteButton action={deleteResource} id={resource.id} label="resource" />
+              </span>
             </Td>
           </Tr>
         ))}

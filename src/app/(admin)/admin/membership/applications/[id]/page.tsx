@@ -10,6 +10,7 @@ import {
 import { eq } from "drizzle-orm";
 import { formatDate, formatDateTime } from "@/lib/utils";
 import { ReviewPanel } from "./review-panel";
+import { ApplicationEdit } from "./application-edit";
 import { getSessionUser, hasPermission } from "@/server/permissions";
 import { DetailHeader, Card, CardHeader, StatusBadge } from "@/components/admin/ui";
 
@@ -22,6 +23,7 @@ export default async function ApplicationDetailPage({ params }: Props) {
   const db = getDb();
   const user = await getSessionUser();
   const canApprove = user ? await hasPermission(user.id, "membership.approve") : false;
+  const canReview = user ? await hasPermission(user.id, "membership.review") : false;
 
   const rows = await db
     .select({ app: membershipApplications, category: membershipCategories, province: provinces, district: districts })
@@ -39,6 +41,11 @@ export default async function ApplicationDetailPage({ params }: Props) {
     ? await db.select().from(members).where(eq(members.id, app.memberId)).limit(1)
     : [];
   const member = memberRows[0] ?? null;
+
+  const [provinceOptions, districtOptions] = await Promise.all([
+    db.select({ id: provinces.id, name: provinces.name }).from(provinces).orderBy(provinces.sortOrder),
+    db.select({ id: districts.id, name: districts.name, provinceId: districts.provinceId }).from(districts),
+  ]);
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -110,6 +117,31 @@ export default async function ApplicationDetailPage({ params }: Props) {
           )}
         </aside>
       </div>
+
+      {canReview && (
+        <ApplicationEdit
+          application={{
+            id: app.id,
+            reference: app.reference,
+            applicantType: app.applicantType,
+            firstName: app.firstName,
+            lastName: app.lastName,
+            organisationName: app.organisationName,
+            email: app.email,
+            phone: app.phone,
+            preferredContact: app.preferredContact,
+            provinceId: app.provinceId,
+            districtId: app.districtId,
+            postalAddress: app.postalAddress,
+            organisationType: app.organisationType,
+            registrationNumber: app.registrationNumber,
+            interests: app.interests ?? [],
+          }}
+          provinceOptions={provinceOptions}
+          districtOptions={districtOptions}
+          canDelete={app.status !== "approved" && !app.memberId}
+        />
+      )}
     </div>
   );
 }
