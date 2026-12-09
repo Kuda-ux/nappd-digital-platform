@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     template: "%s | NAPPD Zimbabwe",
   },
   description:
-    "NAPPD advocates for the rights, dignity, inclusion and community-based recovery of persons with psychosocial disabilities in Zimbabwe. Nothing About Us Without Us.",
+    "NAPPD advocates for the rights, dignity, inclusion and community-based recovery of persons with psychosocial disabilities in Zimbabwe. Nothing Without Us.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

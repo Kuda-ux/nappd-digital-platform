@@ -9,7 +9,7 @@ export const siteConfig = {
   abbreviation: "NAPPD",
   country: "Zimbabwe",
   tagline: "Rights. Dignity. Inclusion.",
-  slogan: "Nothing About Us Without Us.",
+  slogan: "Nothing Without Us.",
   description:
     "NAPPD is Zimbabwe's umbrella organisation advocating for the rights, dignity, inclusion, participation and community-based recovery of persons with psychosocial disabilities.",
   url: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",

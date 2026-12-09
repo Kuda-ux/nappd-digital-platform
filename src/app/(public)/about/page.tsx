@@ -41,7 +41,7 @@ export default async function AboutPage() {
             </p>
             <h2>Our values</h2>
             <ul>
-              <li><strong>Nothing About Us Without Us</strong> — lived experience leads.</li>
+              <li><strong>Nothing Without Us</strong> — lived experience leads.</li>
               <li><strong>Dignity</strong> — every person deserves respect and self-determination.</li>
               <li><strong>Inclusion</strong> — full participation in all spheres of society.</li>
               <li><strong>Community-based recovery</strong> — support close to home, among peers.</li>

@@ -296,7 +296,7 @@ export default async function HomePage() {
           <div className="absolute inset-0 flex items-center">
             <div className="mx-auto w-full max-w-[90rem] px-4 sm:px-6">
               <p className="max-w-xl font-serif text-2xl italic leading-snug text-white sm:text-3xl">
-                “Nothing About Us Without Us.”
+                “Nothing Without Us.”
               </p>
               <p className="mt-3 text-sm font-semibold uppercase tracking-[0.18em] text-accent">
                 The NAPPD advocacy principle
