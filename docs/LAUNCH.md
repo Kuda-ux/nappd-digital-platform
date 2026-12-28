@@ -20,16 +20,23 @@
 
 ---
 
-## 2. Required Vercel environment variables
+## 2. Vercel environment variables — ✅ DONE (28 Dec 2026)
 
-The code reads its public URL from env vars. In the **Vercel dashboard → Project → Settings → Environment Variables**, set for **Production** (and Preview if desired):
+Set via Vercel API and verified live:
 
-| Variable | Value | Why |
+| Variable | Value | Status |
 |---|---|---|
-| `NEXT_PUBLIC_APP_URL` | `https://www.nappd.org` | Canonical URLs, sitemap, Open Graph, auth redirects |
-| `BETTER_AUTH_URL` | `https://www.nappd.org` | Auth session/callback base URL |
-| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | `G-XXXXXXXXXX` *(after creating GA4 property — see §4)* | Google Analytics |
-| `GOOGLE_SITE_VERIFICATION` | *(token from Search Console — see §3)* | Search Console HTML-tag verification |
+| `NEXT_PUBLIC_APP_URL` | `https://www.nappd.org` | ✅ production + preview — canonical URLs, sitemap, OG, auth redirects all resolve to nappd.org |
+| `BETTER_AUTH_URL` | `https://www.nappd.org` | ✅ production — auth callbacks and email links use the real domain |
+
+**Still to add when ready:**
+
+| Variable | Value | When |
+|---|---|---|
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | `G-XXXXXXXXXX` | After creating the GA4 property (§4) |
+| `GOOGLE_SITE_VERIFICATION` | *(token from Search Console — §3)* | When verifying Search Console |
+
+> After adding either, redeploy (Vercel → Deployments → ⋯ → Redeploy).
 
 Already configured (do not change): `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, `BLOB_READ_WRITE_TOKEN`, `PAYMENT_*`, `CRON_SECRET`.
 
@@ -103,7 +110,7 @@ Already configured (do not change): `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `BE
 
 ## 8. Post-launch checklist
 
-- [ ] Vercel env vars updated (`NEXT_PUBLIC_APP_URL`, `BETTER_AUTH_URL`) + redeploy
+- [x] Vercel env vars updated (`NEXT_PUBLIC_APP_URL`, `BETTER_AUTH_URL`) + redeployed — verified live on nappd.org
 - [ ] Search Console verified + `sitemap.xml` submitted
 - [ ] GA4 property created + `NEXT_PUBLIC_GA_MEASUREMENT_ID` set + realtime verified
 - [ ] Request indexing for homepage in Search Console
