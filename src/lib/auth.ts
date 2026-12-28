@@ -15,6 +15,12 @@ import { getDb, schema } from "@/db";
 export const auth = betterAuth({
   appName: "NAPPD Zimbabwe",
   baseURL: process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_APP_URL,
+  trustedOrigins: [
+    process.env.NEXT_PUBLIC_APP_URL,
+    "https://nappd.org",
+    "https://www.nappd.org",
+    "https://nappd-digital-platform.vercel.app",
+  ].filter((o): o is string => Boolean(o)),
   secret: process.env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(getDb(), {
     provider: "pg",
@@ -45,6 +51,11 @@ export const auth = betterAuth({
         props: { name: u.name, url },
       });
     },
+  },
+  rateLimit: {
+    enabled: true,
+    window: 60, // seconds
+    max: 100,
   },
   session: {
     expiresIn: 60 * 60 * 24 * 7, // 7 days
