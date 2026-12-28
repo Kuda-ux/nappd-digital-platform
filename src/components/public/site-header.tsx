@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X, ArrowRight } from "lucide-react";
+import { Menu, X, ArrowRight, HeartHandshake, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
 
@@ -12,15 +12,16 @@ const primaryNav = [
   { label: "Home", href: "/" },
   { label: "About NAPPD", href: "/about" },
   { label: "Our Work", href: "/programmes" },
+  { label: "Events", href: "/events" },
   { label: "News & Stories", href: "/news" },
   { label: "Resources", href: "/resources" },
-  { label: "Get Involved", href: "/membership" },
   { label: "Contact Us", href: "/contact" },
 ];
 
-const secondaryNav = [
-  { label: "Projects", href: "/programmes" },
-  { label: "Events", href: "/events" },
+const membershipNav = [
+  { label: "Membership", href: "/membership" },
+  { label: "Apply to Join", href: "/membership/apply" },
+  { label: "Check Application Status", href: "/membership/status" },
   { label: "Member Login", href: "/login" },
 ];
 
@@ -43,19 +44,62 @@ export function Wordmark({ light }: { light?: boolean }) {
   );
 }
 
+function NavLink({
+  href,
+  label,
+  pathname,
+  onClick,
+  className,
+}: {
+  href: string;
+  label: string;
+  pathname: string;
+  onClick?: () => void;
+  className?: string;
+}) {
+  const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+  return (
+    <Link
+      href={href}
+      onClick={onClick}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "rounded-md px-3 py-2 text-[13.5px] font-semibold transition-colors",
+        active ? "text-primary" : "text-foreground/75 hover:text-primary hover:bg-muted",
+        className
+      )}
+    >
+      {label}
+    </Link>
+  );
+}
+
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
-    <header className="sticky top-0 z-50 border-b border-border/70 bg-background/95 backdrop-blur-sm">
-      {/* Slim secondary bar — verified contact info only */}
-      <div className="hidden border-b border-border/60 bg-primary text-primary-foreground md:block">
+    <header
+      className={cn(
+        "sticky top-0 z-50 border-b bg-background/95 backdrop-blur-sm transition-shadow",
+        scrolled ? "border-border shadow-md" : "border-border/70 shadow-none"
+      )}
+    >
+      {/* Slim utility bar — identity + slogan */}
+      <div className="hidden border-b border-white/10 bg-navy text-navy-foreground md:block">
         <div className="mx-auto flex h-9 max-w-[90rem] items-center justify-between px-6 text-xs">
           <p className="font-medium tracking-wide">
             National Association of Persons with Psychosocial Disabilities — Zimbabwe
           </p>
-          <p className="italic text-primary-foreground/80">{siteConfig.slogan}</p>
+          <p className="italic text-white/70">{siteConfig.slogan}</p>
         </div>
       </div>
 
@@ -65,42 +109,38 @@ export function SiteHeader() {
         {/* Desktop primary nav */}
         <nav aria-label="Primary" className="hidden xl:block">
           <ul className="flex items-center gap-0.5">
-            {primaryNav.map((item) => {
-              const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className={cn(
-                      "rounded-md px-3 py-2 text-[13.5px] font-semibold transition-colors",
-                      active ? "text-primary" : "text-foreground/75 hover:text-primary hover:bg-muted"
-                    )}
-                    aria-current={active ? "page" : undefined}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
+            {primaryNav.map((item) => (
+              <li key={item.href}>
+                <NavLink href={item.href} label={item.label} pathname={pathname} />
+              </li>
+            ))}
           </ul>
         </nav>
 
+        {/* Desktop actions */}
         <div className="hidden items-center gap-2 xl:flex">
-          {secondaryNav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "rounded-md px-3 py-2 text-[13.5px] font-semibold transition-colors",
-                pathname.startsWith(item.href) ? "text-primary" : "text-muted-foreground hover:text-primary"
-              )}
-            >
-              {item.label}
-            </Link>
-          ))}
+          <Link
+            href="/login"
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-[13.5px] font-semibold transition-colors",
+              pathname.startsWith("/login")
+                ? "text-primary"
+                : "text-muted-foreground hover:text-primary hover:bg-muted"
+            )}
+          >
+            <UserRound className="h-4 w-4" aria-hidden="true" />
+            Member Login
+          </Link>
+          <Link
+            href="/donate"
+            className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-[13.5px] font-semibold text-muted-foreground transition-colors hover:text-primary hover:bg-muted"
+          >
+            <HeartHandshake className="h-4 w-4" aria-hidden="true" />
+            Donate
+          </Link>
           <Link
             href="/membership/apply"
-            className="ml-1 inline-flex h-10 items-center gap-1.5 rounded-md bg-accent px-4 text-sm font-bold text-accent-foreground transition-colors hover:bg-accent/90"
+            className="ml-1 inline-flex h-10 items-center gap-1.5 rounded-md bg-primary px-4 text-sm font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 hover:shadow"
           >
             Become a Member <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
@@ -122,31 +162,69 @@ export function SiteHeader() {
       {/* Mobile nav */}
       {open && (
         <nav id="mobile-nav" aria-label="Mobile" className="border-t border-border bg-background xl:hidden">
-          <ul className="max-h-[70vh] overflow-y-auto px-4 py-3">
-            {[...primaryNav, ...secondaryNav].map((item) => (
-              <li key={item.href}>
+          <div className="max-h-[70vh] overflow-y-auto px-4 py-3">
+            <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              Explore NAPPD
+            </p>
+            <ul>
+              {primaryNav.map((item) => (
+                <li key={item.href}>
+                  <NavLink
+                    href={item.href}
+                    label={item.label}
+                    pathname={pathname}
+                    onClick={() => setOpen(false)}
+                    className="block py-3 text-base"
+                  />
+                </li>
+              ))}
+            </ul>
+
+            <p className="px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              Membership
+            </p>
+            <ul>
+              {membershipNav.map((item) => (
+                <li key={item.href}>
+                  <NavLink
+                    href={item.href}
+                    label={item.label}
+                    pathname={pathname}
+                    onClick={() => setOpen(false)}
+                    className="block py-3 text-base"
+                  />
+                </li>
+              ))}
+              <li>
                 <Link
-                  href={item.href}
+                  href="/donate"
                   onClick={() => setOpen(false)}
-                  className={cn(
-                    "block rounded-md px-3 py-3 text-base font-semibold",
-                    pathname.startsWith(item.href) ? "bg-muted text-primary" : "text-foreground hover:bg-muted"
-                  )}
+                  className="flex items-center gap-2 rounded-md px-3 py-3 text-base font-semibold text-foreground hover:bg-muted"
                 >
-                  {item.label}
+                  <HeartHandshake className="h-4 w-4 text-primary" aria-hidden="true" />
+                  Donate
                 </Link>
               </li>
-            ))}
-            <li className="pt-2">
+            </ul>
+
+            <div className="mt-3 space-y-2 border-t border-border pt-4">
               <Link
                 href="/membership/apply"
                 onClick={() => setOpen(false)}
-                className="flex items-center justify-center gap-2 rounded-md bg-accent px-4 py-3.5 text-base font-bold text-accent-foreground"
+                className="flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-3.5 text-base font-bold text-primary-foreground"
               >
                 Become a Member <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-            </li>
-          </ul>
+              <Link
+                href="/login"
+                onClick={() => setOpen(false)}
+                className="flex items-center justify-center gap-2 rounded-md border border-border px-4 py-3 text-base font-semibold text-foreground hover:bg-muted"
+              >
+                <UserRound className="h-4 w-4" aria-hidden="true" />
+                Member Login
+              </Link>
+            </div>
+          </div>
         </nav>
       )}
     </header>
