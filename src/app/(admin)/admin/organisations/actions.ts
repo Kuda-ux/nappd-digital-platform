@@ -110,15 +110,14 @@ export async function updateOrganisationStatus(formData: FormData) {
   if (!org) return { ok: false as const, error: "Organisation not found." };
   if (org.status === status) return { ok: true as const };
 
-  await db.transaction(async (tx) => {
-    await tx.update(memberOrganisations).set({ status, updatedAt: new Date() }).where(eq(memberOrganisations.id, organisationId));
-    await tx.insert(membershipStatusHistory).values({
-      organisationId,
-      fromStatus: org.status,
-      toStatus: status,
-      reason: reason?.trim() || null,
-      changedBy: actor.id,
-    });
+  // Sequential writes — neon-http driver has no transaction support
+  await db.update(memberOrganisations).set({ status, updatedAt: new Date() }).where(eq(memberOrganisations.id, organisationId));
+  await db.insert(membershipStatusHistory).values({
+    organisationId,
+    fromStatus: org.status,
+    toStatus: status,
+    reason: reason?.trim() || null,
+    changedBy: actor.id,
   });
 
   await logAudit({

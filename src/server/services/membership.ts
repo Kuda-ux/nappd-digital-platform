@@ -35,10 +35,9 @@ async function audit(
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function nextMemberNumber(tx: any): Promise<string> {
+async function nextMemberNumber(db: any): Promise<string> {
   // Sequential, unguessable-enough membership numbers: NAPPD-M-000123
-  const year = new Date().getFullYear();
-  const [{ c }] = await tx
+  const [{ c }] = await db
     .select({ c: sql<number>`count(*)` })
     .from(members)
     .where(sql`${members.memberNumber} like ${`NAPPD-M-%`}`);
@@ -46,9 +45,13 @@ async function nextMemberNumber(tx: any): Promise<string> {
 }
 
 /**
- * Apply a review decision to a membership application inside a transaction.
+ * Apply a review decision to a membership application.
  * On approval, creates the member record (and organisation record for org
  * applicants) and links them back to the application.
+ *
+ * NOTE: the Neon HTTP driver does not support interactive transactions, so the
+ * approval writes run sequentially. If a late step fails we best-effort remove
+ * the partially created member/organisation to avoid orphaned records.
  */
 export async function reviewApplication(opts: {
   applicationId: string;
@@ -59,8 +62,8 @@ export async function reviewApplication(opts: {
   infoNote?: string;
 }) {
   const db = getDb();
-
-  return db.transaction(async (tx) => {
+  const tx = db; // sequential executor — see note above
+  {
     const rows = await tx
       .select()
       .from(membershipApplications)
@@ -130,7 +133,9 @@ export async function reviewApplication(opts: {
       return { status: "declined" as const };
     }
 
-    // approve — create member (and organisation for org applicants) atomically
+    // approve — create member (and organisation for org applicants).
+    // Sequential writes (no transaction support on neon-http); on failure we
+    // best-effort remove anything already created so no orphaned records remain.
     // Link to an existing portal account when one exists for this email.
     let linkedUserId = app.userId;
     if (!linkedUserId) {
@@ -143,68 +148,84 @@ export async function reviewApplication(opts: {
     }
 
     let organisationId: string | null = null;
-    if (app.applicantType === "organisation" && app.organisationName) {
-      const [org] = await tx
-        .insert(memberOrganisations)
+    let memberId: string | null = null;
+    let memberNumber: string | null = null;
+
+    try {
+      if (app.applicantType === "organisation" && app.organisationName) {
+        const [org] = await tx
+          .insert(memberOrganisations)
+          .values({
+            name: app.organisationName,
+            organisationType: app.organisationType,
+            registrationNumber: app.registrationNumber,
+            provinceId: app.provinceId,
+            districtId: app.districtId,
+            email: app.email,
+            phone: app.phone,
+            status: "active",
+            joinedAt: now.toISOString().slice(0, 10),
+          })
+          .returning({ id: memberOrganisations.id });
+        organisationId = org.id;
+      }
+
+      memberNumber = await nextMemberNumber(tx);
+      const [member] = await tx
+        .insert(members)
         .values({
-          name: app.organisationName,
-          organisationType: app.organisationType,
-          registrationNumber: app.registrationNumber,
-          provinceId: app.provinceId,
-          districtId: app.districtId,
+          memberNumber,
+          categoryId: app.categoryId,
+          userId: linkedUserId,
+          firstName: app.applicantType === "individual" ? app.firstName : null,
+          lastName: app.applicantType === "individual" ? app.lastName : null,
           email: app.email,
           phone: app.phone,
+          provinceId: app.provinceId,
+          districtId: app.districtId,
           status: "active",
           joinedAt: now.toISOString().slice(0, 10),
+          organisationId,
+          applicationId: app.id,
         })
-        .returning({ id: memberOrganisations.id });
-      organisationId = org.id;
-    }
+        .returning({ id: members.id });
+      memberId = member.id;
 
-    const memberNumber = await nextMemberNumber(tx);
-    const [member] = await tx
-      .insert(members)
-      .values({
-        memberNumber,
-        categoryId: app.categoryId,
-        userId: linkedUserId,
-        firstName: app.applicantType === "individual" ? app.firstName : null,
-        lastName: app.applicantType === "individual" ? app.lastName : null,
-        email: app.email,
-        phone: app.phone,
-        provinceId: app.provinceId,
-        districtId: app.districtId,
-        status: "active",
-        joinedAt: now.toISOString().slice(0, 10),
-        organisationId,
-        applicationId: app.id,
-      })
-      .returning({ id: members.id });
+      await tx
+        .update(membershipApplications)
+        .set({
+          status: "approved",
+          reviewedBy: opts.actorUserId,
+          reviewedAt: now,
+          decisionReason: opts.reason?.trim() || null,
+          memberId: member.id,
+          organisationId,
+          updatedAt: now,
+        })
+        .where(eq(membershipApplications.id, app.id));
 
-    await tx
-      .update(membershipApplications)
-      .set({
-        status: "approved",
-        reviewedBy: opts.actorUserId,
-        reviewedAt: now,
-        decisionReason: opts.reason?.trim() || null,
+      await tx.insert(membershipStatusHistory).values({
         memberId: member.id,
         organisationId,
-        updatedAt: now,
-      })
-      .where(eq(membershipApplications.id, app.id));
-
-    await tx.insert(membershipStatusHistory).values({
-      memberId: member.id,
-      organisationId,
-      fromStatus: null,
-      toStatus: "active",
-      reason: `Application ${app.reference} approved`,
-      changedBy: opts.actorUserId,
-    });
+        fromStatus: null,
+        toStatus: "active",
+        reason: `Application ${app.reference} approved`,
+        changedBy: opts.actorUserId,
+      });
+    } catch (err) {
+      // Best-effort rollback of partial writes
+      if (memberId) {
+        await tx.delete(membershipStatusHistory).where(eq(membershipStatusHistory.memberId, memberId)).catch(() => {});
+        await tx.delete(members).where(eq(members.id, memberId)).catch(() => {});
+      }
+      if (organisationId) {
+        await tx.delete(memberOrganisations).where(eq(memberOrganisations.id, organisationId)).catch(() => {});
+      }
+      throw err;
+    }
 
     await audit(opts.actorUserId, opts.actorEmail, "membership.application_approved", app.id, {
-      memberId: member.id,
+      memberId,
       memberNumber,
       organisationId,
     });
@@ -215,10 +236,10 @@ export async function reviewApplication(opts: {
       props: {
         name: app.firstName || app.organisationName || "there",
         reference: app.reference,
-        memberNumber,
+        memberNumber: memberNumber ?? "",
       },
     }).catch(() => {});
 
-    return { status: "approved" as const, memberNumber };
-  });
+    return { status: "approved" as const, memberNumber: memberNumber ?? "" };
+  }
 }

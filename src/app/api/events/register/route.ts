@@ -54,18 +54,21 @@ export async function POST(req: NextRequest) {
       memberId = m[0]?.id ?? null;
     }
 
-    // Capacity check + insert in a transaction to prevent oversubscription
-    const result = await db.transaction(async (tx) => {
-      if (event.capacity) {
-        const [{ value }] = await tx
-          .select({ value: count() })
-          .from(eventRegistrations)
-          .where(and(eq(eventRegistrations.eventId, eventId), eq(eventRegistrations.status, "registered")));
-        if (Number(value) >= event.capacity) {
-          return { waitlisted: true as const };
-        }
+    // Capacity check + insert. Sequential (neon-http has no transactions);
+    // a tiny oversubscription race is possible under simultaneous signups.
+    let waitlisted = false;
+    let registrationId: string | undefined;
+    if (event.capacity) {
+      const [{ value }] = await db
+        .select({ value: count() })
+        .from(eventRegistrations)
+        .where(and(eq(eventRegistrations.eventId, eventId), eq(eventRegistrations.status, "registered")));
+      if (Number(value) >= event.capacity) {
+        waitlisted = true;
       }
-      const [reg] = await tx
+    }
+    if (!waitlisted) {
+      const [reg] = await db
         .insert(eventRegistrations)
         .values({
           eventId,
@@ -79,8 +82,9 @@ export async function POST(req: NextRequest) {
         })
         .onConflictDoNothing()
         .returning({ id: eventRegistrations.id });
-      return { waitlisted: false as const, registrationId: reg?.id };
-    });
+      registrationId = reg?.id;
+    }
+    const result = { waitlisted, registrationId };
 
     if (result.waitlisted) {
       // Add to waitlist
