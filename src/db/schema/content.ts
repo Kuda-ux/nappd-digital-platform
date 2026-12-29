@@ -37,6 +37,9 @@ export const mediaAssets = pgTable(
     storageKey: text("storage_key").notNull().unique(),
     mimeType: text("mime_type").notNull(),
     fileSize: integer("file_size").notNull(),
+    // Base64-encoded file contents for self-contained storage.
+    // Files are served via /api/media/[id]. Null for externally hosted assets.
+    data: text("data"),
     width: integer("width"),
     height: integer("height"),
     altText: text("alt_text"),

@@ -23,6 +23,7 @@ import {
   getVerifiedImpactStats,
 } from "@/server/repositories/public-content";
 import { siteConfig } from "@/config/site";
+import { getSiteContent } from "@/server/services/site-content";
 import { formatDate, cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -48,8 +49,16 @@ const GALLERY = [
   { src: "/images/photos/gallery-social.jpg", alt: "Men socializing outdoors in Nigeria", caption: "Community life" },
 ];
 
+const DEFAULT_HERO_TITLE =
+  "Advancing the rights, dignity and inclusion of persons with psychosocial disabilities.";
+
+const DEFAULT_WELCOME_PARAS = [
+  `The National Association of Persons with Psychosocial Disabilities (NAPPD) was launched in October ${siteConfig.founded} in Zimbabwe — emerging through collaboration among organisations led by persons with lived experience of mental health conditions and psychosocial disabilities.`,
+  "As an umbrella organisation, we work across Zimbabwe to strengthen the collective voice, leadership and participation of persons with psychosocial disabilities in policy, programming and community life — grounded in the UN Convention on the Rights of Persons with Disabilities.",
+];
+
 export default async function HomePage() {
-  const [areas, programmes, posts, featuredPost, events, resources, partners, stats] =
+  const [areas, programmes, posts, featuredPost, events, resources, partners, stats, content] =
     await Promise.all([
       getThematicAreas(),
       getPublishedProgrammes(),
@@ -59,7 +68,20 @@ export default async function HomePage() {
       getFeaturedResources(3),
       getApprovedPartners(),
       getVerifiedImpactStats(),
+      getSiteContent().catch(() => ({}) as Record<string, string>),
     ]);
+
+  const heroTitle = content["site.heroTitle"]?.trim() || DEFAULT_HERO_TITLE;
+  const heroSubtitle = content["site.heroSubtitle"]?.trim() || siteConfig.description;
+  const heroImage = content["site.heroImage"]?.trim() || "/images/photos/hero-community.jpg";
+  const welcomeTitle = content["site.welcomeTitle"]?.trim() || "A movement led by lived experience";
+  const welcomeParas = content["site.welcomeBody"]?.trim()
+    ? content["site.welcomeBody"].split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+    : DEFAULT_WELCOME_PARAS;
+  const vision = content["site.vision"]?.trim() ||
+    "A Zimbabwe where persons with psychosocial disabilities enjoy full rights, dignity and participation in all aspects of community life.";
+  const mission = content["site.mission"]?.trim() ||
+    "To advance the rights, dignity, inclusion, participation and community-based recovery of persons with psychosocial disabilities in Zimbabwe through advocacy, peer support, capacity building and stakeholder engagement.";
 
   const newsPosts = posts.filter((p) => p.post.id !== featuredPost?.post.id).slice(0, 3);
 
@@ -74,10 +96,10 @@ export default async function HomePage() {
               Zimbabwe · Since {siteConfig.founded}
             </p>
             <h1 className="mt-5 font-heading text-[2.6rem] font-bold leading-[1.04] tracking-tight text-navy sm:text-6xl lg:text-[4.2rem]">
-              Advancing the rights, dignity and inclusion of persons with psychosocial disabilities.
+              {heroTitle}
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
-              {siteConfig.description}
+              {heroSubtitle}
             </p>
             <p className="mt-4 font-serif text-xl italic text-secondary">
               “{siteConfig.slogan}”
@@ -94,14 +116,23 @@ export default async function HomePage() {
           <div className="lg:col-span-5">
             <figure>
               <div className="relative aspect-[4/3] overflow-hidden rounded-sm shadow-xl">
-                <Image
-                  src="/images/photos/hero-community.jpg"
-                  alt="African community members gathered together in vibrant traditional clothing"
-                  fill
-                  priority
-                  className="object-cover"
-                  sizes="(max-width: 1024px) 100vw, 42vw"
-                />
+                {heroImage.startsWith("/") ? (
+                  <Image
+                    src={heroImage}
+                    alt="African community members gathered together in vibrant traditional clothing"
+                    fill
+                    priority
+                    className="object-cover"
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                  />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={heroImage}
+                    alt="African community members gathered together in vibrant traditional clothing"
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                )}
               </div>
               <figcaption className="mt-3 text-xs text-muted-foreground">
                 Community-centred approach — photography via Pexels.
@@ -132,23 +163,14 @@ export default async function HomePage() {
         <div className="lg:col-span-7 lg:pl-8">
           <p className="text-sm font-bold uppercase tracking-[0.18em] text-secondary">Welcome to NAPPD</p>
           <h2 className="mt-4 font-heading text-4xl font-bold leading-tight tracking-tight text-navy sm:text-5xl">
-            A movement led by lived experience
+            {welcomeTitle}
           </h2>
           <div className="prose-nappd mt-6 text-muted-foreground">
-            <p className="text-lg leading-relaxed">
-              The National Association of Persons with Psychosocial Disabilities
-              (NAPPD) was launched in October {siteConfig.founded} in Zimbabwe —
-              emerging through collaboration among organisations led by persons
-              with lived experience of mental health conditions and psychosocial
-              disabilities.
-            </p>
-            <p>
-              As an umbrella organisation, we work across Zimbabwe to strengthen
-              the collective voice, leadership and participation of persons with
-              psychosocial disabilities in policy, programming and community life —
-              grounded in the UN Convention on the Rights of Persons with
-              Disabilities.
-            </p>
+            {welcomeParas.map((p, i) => (
+              <p key={i} className={i === 0 ? "text-lg leading-relaxed" : undefined}>
+                {p}
+              </p>
+            ))}
           </div>
           <dl className="mt-10 grid grid-cols-3 gap-6 border-y border-border py-8">
             {[
@@ -175,17 +197,13 @@ export default async function HomePage() {
             <div>
               <p className="text-sm font-bold uppercase tracking-[0.22em] text-accent">Our vision</p>
               <p className="mt-5 font-serif text-3xl font-normal italic leading-snug sm:text-4xl">
-                A Zimbabwe where persons with psychosocial disabilities enjoy full
-                rights, dignity and participation in all aspects of community life.
+                {vision}
               </p>
             </div>
             <div className="border-l-2 border-accent pl-8 lg:border-l lg:pl-12">
               <p className="text-sm font-bold uppercase tracking-[0.22em] text-accent">Our mission</p>
               <p className="mt-5 text-xl leading-relaxed text-navy-foreground/90">
-                To advance the rights, dignity, inclusion, participation and
-                community-based recovery of persons with psychosocial disabilities
-                in Zimbabwe through advocacy, peer support, capacity building and
-                stakeholder engagement.
+                {mission}
               </p>
               <Link href="/mission-and-objectives" className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-accent hover:text-white">
                 Objectives & values <ArrowRight className="h-4 w-4" aria-hidden="true" />

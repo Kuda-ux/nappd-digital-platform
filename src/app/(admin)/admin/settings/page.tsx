@@ -2,6 +2,8 @@ import { getDb } from "@/db";
 import { siteSettings } from "@/db/schema";
 import { asc } from "drizzle-orm";
 import { SettingRow } from "./setting-row";
+import { SiteContentEditor } from "./site-content-editor";
+import { getSiteContent } from "@/server/services/site-content";
 import {
   PageHeader,
   Card,
@@ -15,14 +17,19 @@ export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
   const db = getDb();
-  const rows = await db.select().from(siteSettings).orderBy(asc(siteSettings.key));
+  const [rows, content] = await Promise.all([
+    db.select().from(siteSettings).orderBy(asc(siteSettings.key)),
+    getSiteContent(),
+  ]);
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Settings"
-        description="Organisation-wide configuration stored in site_settings. Values are stored as JSON — enter plain text for string values."
+        description="Manage website content, contact details and configuration. Changes to website content go live immediately."
       />
+
+      <SiteContentEditor values={content} />
 
       <Card>
         {rows.length === 0 ? (

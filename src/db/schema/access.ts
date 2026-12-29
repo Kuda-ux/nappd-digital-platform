@@ -142,6 +142,8 @@ export const auditActionEnum = pgEnum("audit_action", [
   "member.updated",
   "member.deleted",
   "organisation.updated",
+  "record.created",
+  "record.updated",
   "record.deleted",
 ]);
 

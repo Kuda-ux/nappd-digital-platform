@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader, PageSection } from "@/components/public/page-header";
 import { siteConfig } from "@/config/site";
 import { getPublishedLeadership, getApprovedPartners } from "@/server/repositories/public-content";
-import { formatDate } from "@/lib/utils";
+import { getSiteContent } from "@/server/services/site-content";
 
 export const metadata: Metadata = {
   title: "About NAPPD",
@@ -12,14 +12,21 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function AboutPage() {
-  const [leadership, partners] = await Promise.all([getPublishedLeadership(), getApprovedPartners()]);
+  const [leadership, partners, content] = await Promise.all([
+    getPublishedLeadership(),
+    getApprovedPartners(),
+    getSiteContent().catch(() => ({}) as Record<string, string>),
+  ]);
+  const intro =
+    content["site.aboutIntro"]?.trim() ||
+    `Learn about the ${siteConfig.legalName} — our history, governance, values and the communities we serve.`;
 
   return (
     <>
       <PageHeader
         eyebrow="About us"
         title="About NAPPD"
-        description="The National Association of Persons with Psychosocial Disabilities is Zimbabwe's umbrella organisation for disability inclusion, mental health advocacy and community-based recovery."
+        description={intro}
       />
 
       <PageSection>

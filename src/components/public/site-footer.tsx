@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { Wordmark } from "./site-header";
+import { getNavigation } from "@/server/repositories/public-content";
+import { getSiteContent } from "@/server/services/site-content";
 
 const footerNav = {
   Organisation: [
@@ -24,8 +26,29 @@ const footerNav = {
   ],
 };
 
-export function SiteFooter() {
+const SOCIAL_LABELS: Record<string, string> = {
+  "social.facebook": "Facebook",
+  "social.instagram": "Instagram",
+  "social.linkedin": "LinkedIn",
+  "social.twitter": "X / Twitter",
+  "social.youtube": "YouTube",
+};
+
+export async function SiteFooter() {
   const year = new Date().getFullYear();
+  const [managedFooter, content] = await Promise.all([
+    getNavigation("footer").catch(() => []),
+    getSiteContent().catch(() => ({}) as Record<string, string>),
+  ]);
+  const managedLinks = managedFooter.map((n) => ({ label: n.label, href: n.href }));
+  const contactLines = [
+    content["contact.address"]?.trim(),
+    content["contact.phone"]?.trim() && `Tel: ${content["contact.phone"].trim()}`,
+    content["contact.email"]?.trim(),
+  ].filter(Boolean) as string[];
+  const socialLinks = Object.entries(SOCIAL_LABELS)
+    .map(([key, label]) => ({ label, href: content[key]?.trim() }))
+    .filter((s): s is { label: string; href: string } => Boolean(s.href));
   return (
     <footer className="mt-auto border-t border-white/10 bg-navy text-navy-foreground">
       <div className="mx-auto max-w-[90rem] px-4 py-14 sm:px-6">
@@ -40,15 +63,38 @@ export function SiteFooter() {
             <p className="mt-4 font-serif text-lg italic text-accent">
               “{siteConfig.slogan}”
             </p>
+            {contactLines.length > 0 && (
+              <address className="mt-4 space-y-1 text-sm not-italic leading-relaxed text-primary-foreground/75">
+                {contactLines.map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
+              </address>
+            )}
+            {socialLinks.length > 0 && (
+              <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5">
+                {socialLinks.map((s) => (
+                  <li key={s.href}>
+                    <a
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm font-semibold text-accent underline-offset-4 transition-colors hover:text-white hover:underline"
+                    >
+                      {s.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-          {Object.entries(footerNav).map(([heading, links]) => (
-            <nav key={heading} aria-label={heading}>
+          {managedLinks.length > 0 ? (
+            <nav aria-label="Footer">
               <h2 className="font-heading text-sm font-bold uppercase tracking-[0.14em] text-accent">
-                {heading}
+                Explore
               </h2>
               <ul className="mt-4 space-y-2.5">
-                {links.map((l) => (
-                  <li key={l.href}>
+                {managedLinks.map((l) => (
+                  <li key={l.href + l.label}>
                     <Link
                       href={l.href}
                       className="text-sm text-primary-foreground/80 transition-colors hover:text-white"
@@ -59,7 +105,27 @@ export function SiteFooter() {
                 ))}
               </ul>
             </nav>
-          ))}
+          ) : (
+            Object.entries(footerNav).map(([heading, links]) => (
+              <nav key={heading} aria-label={heading}>
+                <h2 className="font-heading text-sm font-bold uppercase tracking-[0.14em] text-accent">
+                  {heading}
+                </h2>
+                <ul className="mt-4 space-y-2.5">
+                  {links.map((l) => (
+                    <li key={l.href}>
+                      <Link
+                        href={l.href}
+                        className="text-sm text-primary-foreground/80 transition-colors hover:text-white"
+                      >
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))
+          )}
         </div>
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/15 pt-6 text-xs text-navy-foreground/60 sm:flex-row sm:items-center">
           <p>

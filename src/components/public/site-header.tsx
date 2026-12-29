@@ -74,10 +74,21 @@ function NavLink({
   );
 }
 
-export function SiteHeader() {
+export function SiteHeader({
+  managedNav,
+  announcement,
+}: {
+  managedNav?: { label: string; href: string }[];
+  announcement?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
+
+  const navItems = managedNav && managedNav.length > 0 ? managedNav : primaryNav;
+  const mobileMembership = managedNav && managedNav.length > 0
+    ? membershipNav.filter((m) => !navItems.some((n) => n.href === m.href))
+    : membershipNav;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -93,6 +104,11 @@ export function SiteHeader() {
         scrolled ? "border-border shadow-md" : "border-border/70 shadow-none"
       )}
     >
+      {announcement && (
+        <div className="bg-accent px-4 py-1.5 text-center text-xs font-semibold text-accent-foreground">
+          {announcement}
+        </div>
+      )}
       {/* Slim utility bar — identity + slogan */}
       <div className="hidden border-b border-white/10 bg-navy text-navy-foreground md:block">
         <div className="mx-auto flex h-9 max-w-[90rem] items-center justify-between px-6 text-xs">
@@ -109,7 +125,7 @@ export function SiteHeader() {
         {/* Desktop primary nav */}
         <nav aria-label="Primary" className="hidden xl:block">
           <ul className="flex items-center gap-0.5">
-            {primaryNav.map((item) => (
+            {navItems.map((item) => (
               <li key={item.href}>
                 <NavLink href={item.href} label={item.label} pathname={pathname} />
               </li>
@@ -167,7 +183,7 @@ export function SiteHeader() {
               Explore NAPPD
             </p>
             <ul>
-              {primaryNav.map((item) => (
+              {navItems.map((item) => (
                 <li key={item.href}>
                   <NavLink
                     href={item.href}
@@ -184,7 +200,7 @@ export function SiteHeader() {
               Membership
             </p>
             <ul>
-              {membershipNav.map((item) => (
+              {mobileMembership.map((item) => (
                 <li key={item.href}>
                   <NavLink
                     href={item.href}

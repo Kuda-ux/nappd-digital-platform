@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader, PageSection } from "@/components/public/page-header";
 import { siteConfig } from "@/config/site";
+import { getSiteContent } from "@/server/services/site-content";
 import { EnquiryForm } from "./enquiry-form";
 
 export const metadata: Metadata = {
@@ -10,8 +11,16 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default function ContactPage() {
-  const c = siteConfig.contact;
+export default async function ContactPage() {
+  const content = await getSiteContent().catch(() => ({}) as Record<string, string>);
+  const pick = (key: string, fallback: string) => content[key]?.trim() || fallback;
+  const c = {
+    email: pick("contact.email", siteConfig.contact.email),
+    phone: pick("contact.phone", siteConfig.contact.phone),
+    whatsapp: pick("contact.whatsapp", siteConfig.contact.whatsapp),
+    address: pick("contact.address", siteConfig.contact.address),
+    officeHours: pick("contact.officeHours", siteConfig.contact.officeHours),
+  };
   const hasAnyContact = c.email || c.phone || c.address;
 
   return (

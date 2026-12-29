@@ -15,6 +15,11 @@ const NAV: { section: string; items: { href: string; label: string; perm?: Permi
     { href: "/admin/resources", label: "Resources", perm: "resources.read" as PermissionKey },
     { href: "/admin/news", label: "News & Content", perm: "content.edit" },
   ]},
+  { section: "Website", items: [
+    { href: "/admin/site-content", label: "Site Content", perm: "content.edit" },
+    { href: "/admin/media", label: "Media Library", perm: "media.manage" },
+    { href: "/admin/navigation", label: "Navigation", perm: "settings.manage" },
+  ]},
   { section: "Operations", items: [
     { href: "/admin/enquiries", label: "Enquiries", perm: "enquiries.manage" },
     { href: "/admin/donations", label: "Donations", perm: "donations.read" },

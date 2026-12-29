@@ -207,6 +207,9 @@ export function StatusBadge({
           withdrawn: "muted",
           archived: "muted",
           cancelled: "muted",
+          verified: "success",
+          revoked: "destructive",
+          inactive: "muted",
         } as Record<string, keyof typeof tones>)[status] ?? "muted"
       : "muted");
 

@@ -38,6 +38,7 @@ import {
   posts,
   postCategories,
   memberOrganisations,
+  navigationItems,
   siteSettings,
   staffProfiles,
   user,
@@ -394,6 +395,53 @@ async function seedSettings() {
   }
 }
 
+async function seedNavigation() {
+  const existing = await db.select().from(navigationItems).limit(1);
+  if (existing.length) return;
+
+  const primary = [
+    ["Home", "/"],
+    ["About NAPPD", "/about"],
+    ["Our Work", "/programmes"],
+    ["Events", "/events"],
+    ["News & Stories", "/news"],
+    ["Resources", "/resources"],
+    ["Contact Us", "/contact"],
+  ];
+  const footer = [
+    ["About NAPPD", "/about"],
+    ["Mission and Objectives", "/mission-and-objectives"],
+    ["Programmes and Projects", "/programmes"],
+    ["News and Activities", "/news"],
+    ["Become a Member", "/membership/apply"],
+    ["Events", "/events"],
+    ["Resources", "/resources"],
+    ["Donate", "/donate"],
+    ["Member Login", "/login"],
+    ["Contact Us", "/contact"],
+    ["Privacy Policy", "/privacy"],
+    ["Accessibility", "/accessibility"],
+    ["Terms of Use", "/terms"],
+  ];
+
+  await db.insert(navigationItems).values([
+    ...primary.map(([label, href], i) => ({
+      label,
+      href,
+      location: "primary",
+      sortOrder: i,
+      isActive: true,
+    })),
+    ...footer.map(([label, href], i) => ({
+      label,
+      href,
+      location: "footer",
+      sortOrder: i,
+      isActive: true,
+    })),
+  ]);
+}
+
 async function main() {
   console.log("Seeding NAPPD database (DEVELOPMENT DATA ONLY)...");
   await seedProvinces();
@@ -407,6 +455,7 @@ async function main() {
   await seedNews();
   await seedMemberOrgs();
   await seedSettings();
+  await seedNavigation();
   console.log("Seed complete.");
   process.exit(0);
 }

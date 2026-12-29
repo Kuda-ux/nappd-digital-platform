@@ -15,8 +15,9 @@ import {
   mediaAssets,
   provinces,
   districts,
+  navigationItems,
 } from "@/db/schema";
-import { eq, and, desc, asc, gt, isNotNull, sql } from "drizzle-orm";
+import { eq, and, desc, asc, gt, isNotNull, isNull, sql } from "drizzle-orm";
 
 /**
  * Read-only repository for public website content.
@@ -275,4 +276,19 @@ export async function getMediaById(id: string) {
   const db = getDb();
   const rows = await db.select().from(mediaAssets).where(eq(mediaAssets.id, id)).limit(1);
   return rows[0] ?? null;
+}
+
+/** Active navigation items for a given location, ordered for display. */
+export async function getNavigation(location: "primary" | "footer" | "secondary") {
+  const db = getDb();
+  return db
+    .select({
+      id: navigationItems.id,
+      label: navigationItems.label,
+      href: navigationItems.href,
+      sortOrder: navigationItems.sortOrder,
+    })
+    .from(navigationItems)
+    .where(and(eq(navigationItems.location, location), eq(navigationItems.isActive, true), isNull(navigationItems.parentId)))
+    .orderBy(asc(navigationItems.sortOrder));
 }
